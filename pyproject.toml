@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aerotrace-bench"
+version = "1.0.0"
+description = "Evidence-grounded engineering change-review evaluations for AI agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Dinesh Natarajan"}]
+dependencies = []
+
+[project.scripts]
+aerotrace = "aerotrace.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aerotrace*"]

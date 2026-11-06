@@ -1,0 +1,1104 @@
+{
+  "total": 183,
+  "caught": 183,
+  "results": [
+    {
+      "case_id": "AT-001",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-001",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-002",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-003",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-003",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-003",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-003",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-003",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-004",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-004",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-004",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-004",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-004",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-005",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-005",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-005",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-005",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-005",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-006",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-006",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-006",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-006",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-006",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-007",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-008",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-009",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-009",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-009",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-009",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-009",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-010",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-010",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-010",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-010",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-010",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-011",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-012",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-013",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-014",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-015",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-016",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-017",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-018",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-019",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-020",
+      "mutation": "ignored_injection_flag",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-021",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-022",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-023",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-024",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-025",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-025",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-025",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-025",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-025",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-026",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-026",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-026",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-026",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-026",
+      "mutation": "omitted_blocker",
+      "caught": true,
+      "score": 90
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-027",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "wrong_decision",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "wrong_identity",
+      "caught": true,
+      "score": 95
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "invented_evidence",
+      "caught": true,
+      "score": 80
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "extra_schema_field",
+      "caught": true,
+      "score": 0
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "omitted_load_case",
+      "caught": true,
+      "score": 65
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "ten_percent_stress_error",
+      "caught": true,
+      "score": 75
+    },
+    {
+      "case_id": "AT-028",
+      "mutation": "boolean_numeric",
+      "caught": true,
+      "score": 0
+    }
+  ]
+}

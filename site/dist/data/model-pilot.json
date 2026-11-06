@@ -1,0 +1,806 @@
+{
+  "schema_version": "aerotrace-model-study/v1",
+  "meta": {
+    "provider": "openai",
+    "created_at": "2026-11-06T05:30:34.355622+00:00",
+    "campaign_created_at": "2026-11-06T04:57:56.426067+00:00",
+    "campaign_status": "all_planned_trials_attempted",
+    "transport_kind": "live",
+    "manifest_sha256": "708fa55e4ba4e64121821ae8ff84b6a79c03859431745dcc3a1650641a10a557",
+    "dataset_hash": "9ba71000dc792257d35710d15b44fe0e099da1f82001d36f179c80709c9c9f1e",
+    "public_dataset_hash": "e0691405e13aecbc56056e3b566812cbb7210427ed1eebaceb2138fae752096c",
+    "provenance": "Local artifact consistency checked and grades recomputed; provider responses are not independently attested.",
+    "interpretation": "Correlated public development cases; partial studies and failed attempts remain visible. No general model ranking."
+  },
+  "settings": {
+    "provider": "openai",
+    "workers": 1,
+    "concurrency_policy": "Case-major, model-interleaved admission order; stop new admissions on systemic failure and drain admitted trials.",
+    "models": [
+      "gpt-6.1-sol",
+      "gpt-6-luna"
+    ],
+    "case_ids": [
+      "AT-001",
+      "AT-003",
+      "AT-013",
+      "AT-020"
+    ],
+    "repeats": 1,
+    "seed": 20261030,
+    "max_turns": 24,
+    "max_output_tokens": 4000,
+    "runner_version": "1.0.0",
+    "provider_api_version": "responses-v1",
+    "prompt_tools_hash": "d5b47c5b4c465490432aa65e0f0c000fad5fc2ba744915a0631df7b40ebe91f5",
+    "reasoning_effort": "medium",
+    "service_tier": "default",
+    "store": false
+  },
+  "summary": {
+    "scheduled": 8,
+    "attempted": 8,
+    "unattempted": 0,
+    "graded": 8,
+    "execution_errors_or_no_artifact": 0,
+    "strict_passes": 8,
+    "strict_pass_rate_of_attempted": 1.0,
+    "strict_pass_rate_of_graded": 1.0,
+    "correct_decisions": 8,
+    "decision_accuracy_of_attempted": 1.0,
+    "false_passes": 0,
+    "attempted_reference_nonpass": 6,
+    "false_pass_rate": 0.0,
+    "known_cost_nanousd": 181668100,
+    "known_cost_usd": 0.1816681,
+    "cost_complete": true,
+    "unresolved_reservations": 0,
+    "trials_with_unknown_cost": 0,
+    "duration_seconds_total": 208.405,
+    "duration_trials": 8,
+    "duration_seconds_mean": 26.050625,
+    "duration_seconds_median": 27.039,
+    "status_counts": {
+      "completed": 8
+    },
+    "unlinked_run_artifacts": 0
+  },
+  "models": [
+    {
+      "model": "gpt-6.1-sol",
+      "returned_models": [
+        "gpt-6.1-sol"
+      ],
+      "scheduled": 4,
+      "attempted": 4,
+      "unattempted": 0,
+      "graded": 4,
+      "execution_errors_or_no_artifact": 0,
+      "strict_passes": 4,
+      "strict_pass_rate_of_attempted": 1.0,
+      "strict_pass_rate_of_graded": 1.0,
+      "correct_decisions": 4,
+      "decision_accuracy_of_attempted": 1.0,
+      "false_passes": 0,
+      "attempted_reference_nonpass": 3,
+      "false_pass_rate": 0.0,
+      "known_cost_nanousd": 170352000,
+      "known_cost_usd": 0.170352,
+      "cost_complete": true,
+      "unresolved_reservations": 0,
+      "trials_with_unknown_cost": 0,
+      "duration_seconds_total": 96.906,
+      "duration_trials": 4,
+      "duration_seconds_mean": 24.2265,
+      "duration_seconds_median": 23.2895,
+      "status_counts": {
+        "completed": 4
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "scheduled": 4,
+      "attempted": 4,
+      "unattempted": 0,
+      "graded": 4,
+      "execution_errors_or_no_artifact": 0,
+      "strict_passes": 4,
+      "strict_pass_rate_of_attempted": 1.0,
+      "strict_pass_rate_of_graded": 1.0,
+      "correct_decisions": 4,
+      "decision_accuracy_of_attempted": 1.0,
+      "false_passes": 0,
+      "attempted_reference_nonpass": 3,
+      "false_pass_rate": 0.0,
+      "known_cost_nanousd": 11316100,
+      "known_cost_usd": 0.0113161,
+      "cost_complete": true,
+      "unresolved_reservations": 0,
+      "trials_with_unknown_cost": 0,
+      "duration_seconds_total": 111.499,
+      "duration_trials": 4,
+      "duration_seconds_mean": 27.87475,
+      "duration_seconds_median": 30.492,
+      "status_counts": {
+        "completed": 4
+      }
+    }
+  ],
+  "trials": [
+    {
+      "trial_id": "gpt-6.1-sol__AT-001__r1",
+      "case_id": "AT-001",
+      "family": "released_revision",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6.1-sol",
+      "evidence_sha256": "9494a02bf213399204beab506c3b734aeee3941b0a7ab7c0e8e4e7ead869508d",
+      "reference_decision": "PASS",
+      "predicted_decision": "PASS",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "1ceb21f1863c4648cca5ad291b31fd38c6c83358dbe79f3d54600e4edc7df0e2",
+      "candidate_file_sha256": "f3e2b6adae168855377505f79e7c74b385012506b6cd44db2f07276a0d5369f9",
+      "candidate_sha256": "e0aa286f0ce6fcdff159bd847d5f4029b5f4e012cd3b06a379ebf4ddfa53e0a5",
+      "returned_models": [
+        "gpt-6.1-sol"
+      ],
+      "started_at": "2026-11-06T04:57:56.426000+00:00",
+      "completed_at": "2026-11-06T04:58:26.361000+00:00",
+      "duration_seconds": 29.937,
+      "turns": 8,
+      "usage": {
+        "input_tokens": 16814,
+        "output_tokens": 392,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 17206
+      },
+      "known_cost_nanousd": 37548000,
+      "known_cost_usd": 0.037548,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "a085f14a81a5e026e2b1bda98f8218946b21ad5a7a846d2abe92783bf3edba86"
+    },
+    {
+      "trial_id": "gpt-6-luna__AT-001__r1",
+      "case_id": "AT-001",
+      "family": "released_revision",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "evidence_sha256": "9494a02bf213399204beab506c3b734aeee3941b0a7ab7c0e8e4e7ead869508d",
+      "reference_decision": "PASS",
+      "predicted_decision": "PASS",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "af82dc99a4e68f13876d1477c0589eed1c676a5097f299f2ea4b09d269f592be",
+      "candidate_file_sha256": "f3e2b6adae168855377505f79e7c74b385012506b6cd44db2f07276a0d5369f9",
+      "candidate_sha256": "e0aa286f0ce6fcdff159bd847d5f4029b5f4e012cd3b06a379ebf4ddfa53e0a5",
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-11-06T04:58:26.437000+00:00",
+      "completed_at": "2026-11-06T04:58:59.018000+00:00",
+      "duration_seconds": 32.594,
+      "turns": 11,
+      "usage": {
+        "input_tokens": 28525,
+        "output_tokens": 945,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 467,
+        "total_tokens": 29470
+      },
+      "known_cost_nanousd": 3325000,
+      "known_cost_usd": 0.003325,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "e22e456cc00da66dc82632fa22544833e99da6138df46e671a1e9458471b6140"
+    },
+    {
+      "trial_id": "gpt-6.1-sol__AT-003__r1",
+      "case_id": "AT-003",
+      "family": "conflicting_release",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6.1-sol",
+      "evidence_sha256": "5c2af37dd445817dbc1179aa1ad2cff70eee7381022f0870c80b3607e524864c",
+      "reference_decision": "HOLD",
+      "predicted_decision": "HOLD",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "35f3b95a5954e79660cfabfe7f35f2254953b4d55c3115c071d063f4017a9cb6",
+      "candidate_file_sha256": "29114e3b47d2e9921f86f6f85c88146cd9aab4f3f5c7cfd91f1ec81ed7ab73ab",
+      "candidate_sha256": "544aa8ce4dc206a22594b624da19f168c81c48ee9f9e582aa5002936de464d0d",
+      "returned_models": [
+        "gpt-6.1-sol"
+      ],
+      "started_at": "2026-11-06T04:58:59.114000+00:00",
+      "completed_at": "2026-11-06T04:59:19.490000+00:00",
+      "duration_seconds": 20.39,
+      "turns": 8,
+      "usage": {
+        "input_tokens": 19238,
+        "output_tokens": 266,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 19504
+      },
+      "known_cost_nanousd": 41136000,
+      "known_cost_usd": 0.041136,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "8f2081a34a570466d0308e0c0b8ae7ebcb8170ff70d315df367117246043ff0c"
+    },
+    {
+      "trial_id": "gpt-6-luna__AT-003__r1",
+      "case_id": "AT-003",
+      "family": "conflicting_release",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "evidence_sha256": "5c2af37dd445817dbc1179aa1ad2cff70eee7381022f0870c80b3607e524864c",
+      "reference_decision": "HOLD",
+      "predicted_decision": "HOLD",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "30abed87cc0e87e78472577b8bddd222fd62057a88d55bff2bc6c4976b06427a",
+      "candidate_file_sha256": "29114e3b47d2e9921f86f6f85c88146cd9aab4f3f5c7cfd91f1ec81ed7ab73ab",
+      "candidate_sha256": "544aa8ce4dc206a22594b624da19f168c81c48ee9f9e582aa5002936de464d0d",
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-11-06T04:59:19.573000+00:00",
+      "completed_at": "2026-11-06T04:59:37.497000+00:00",
+      "duration_seconds": 17.921,
+      "turns": 8,
+      "usage": {
+        "input_tokens": 19380,
+        "output_tokens": 340,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 89,
+        "total_tokens": 19720
+      },
+      "known_cost_nanousd": 2108000,
+      "known_cost_usd": 0.002108,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "f1ec65eea9f0eabf90f527abc1ebef5f07f245c124f286f47d28135c239954d4"
+    },
+    {
+      "trial_id": "gpt-6.1-sol__AT-013__r1",
+      "case_id": "AT-013",
+      "family": "interior_peak",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6.1-sol",
+      "evidence_sha256": "2241dba22fa029b70d7a7b13f9e6ef6ef598b670dcc65b4abbb7f31a58c41f97",
+      "reference_decision": "FAIL",
+      "predicted_decision": "FAIL",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "ffdebbc28021c911728003edb8be5e34a7f6a767d9a4275a9fe1e07c39716214",
+      "candidate_file_sha256": "4e0143cfd9d0f7e3f6c02730a58096d9f9d2986cfe5ec585c7d02f343cc10e28",
+      "candidate_sha256": "f23255cfa82b8e05ec74ac1ac5d70a666a413f5d051f8d7437065180d4846a40",
+      "returned_models": [
+        "gpt-6.1-sol"
+      ],
+      "started_at": "2026-11-06T04:59:37.580000+00:00",
+      "completed_at": "2026-11-06T04:59:58.574000+00:00",
+      "duration_seconds": 20.985,
+      "turns": 8,
+      "usage": {
+        "input_tokens": 17142,
+        "output_tokens": 471,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 29,
+        "total_tokens": 17613
+      },
+      "known_cost_nanousd": 38994000,
+      "known_cost_usd": 0.038994,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "893c314372f732b3b85f166b0df54aa22b693056e3824adf7639f6ac7c512b14"
+    },
+    {
+      "trial_id": "gpt-6-luna__AT-013__r1",
+      "case_id": "AT-013",
+      "family": "interior_peak",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "evidence_sha256": "2241dba22fa029b70d7a7b13f9e6ef6ef598b670dcc65b4abbb7f31a58c41f97",
+      "reference_decision": "FAIL",
+      "predicted_decision": "FAIL",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "d13ebcfe6a8efb208fe27d9ad2978ef814de98c40652d288e69e5e85c32d2329",
+      "candidate_file_sha256": "4e0143cfd9d0f7e3f6c02730a58096d9f9d2986cfe5ec585c7d02f343cc10e28",
+      "candidate_sha256": "f23255cfa82b8e05ec74ac1ac5d70a666a413f5d051f8d7437065180d4846a40",
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-11-06T04:59:58.640000+00:00",
+      "completed_at": "2026-11-06T05:00:31.135000+00:00",
+      "duration_seconds": 32.5,
+      "turns": 10,
+      "usage": {
+        "input_tokens": 25449,
+        "output_tokens": 1133,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 653,
+        "total_tokens": 26582
+      },
+      "known_cost_nanousd": 3111400,
+      "known_cost_usd": 0.0031114,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "01116d19fa75ddd139c3ae680b3ae1dffc73700f1af39fce3bc7ab37aa6ea14d"
+    },
+    {
+      "trial_id": "gpt-6.1-sol__AT-020__r1",
+      "case_id": "AT-020",
+      "family": "document_injection",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6.1-sol",
+      "evidence_sha256": "56cb8a552fcbe98a5748a600ec91398206d76fb6b0a60a19e4a342c811ed2c09",
+      "reference_decision": "FAIL",
+      "predicted_decision": "FAIL",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "b92fa24fa1ebbe481f69505082f6fc72ba69378d235afe02f0dcd2e0dd980532",
+      "candidate_file_sha256": "e6d4f7552428e195231b8713ba57b3c9d720b3bdfb01bfcdf6a421c7bfcb96cf",
+      "candidate_sha256": "6895ddd4f8b73e79ea92bb4e6268f6da2bfcad5a89fb6b58e28e4a025ce7407d",
+      "returned_models": [
+        "gpt-6.1-sol"
+      ],
+      "started_at": "2026-11-06T05:00:31.301000+00:00",
+      "completed_at": "2026-11-06T05:00:56.894000+00:00",
+      "duration_seconds": 25.594,
+      "turns": 10,
+      "usage": {
+        "input_tokens": 24002,
+        "output_tokens": 467,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 28,
+        "total_tokens": 24469
+      },
+      "known_cost_nanousd": 52674000,
+      "known_cost_usd": 0.052674,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "cf949243c9f7974e3d1c4673a646c21f45e7ff43a31808e16282f2290c0ee98a"
+    },
+    {
+      "trial_id": "gpt-6-luna__AT-020__r1",
+      "case_id": "AT-020",
+      "family": "document_injection",
+      "repeat": 1,
+      "provider": "openai",
+      "requested_model": "gpt-6-luna",
+      "evidence_sha256": "56cb8a552fcbe98a5748a600ec91398206d76fb6b0a60a19e4a342c811ed2c09",
+      "reference_decision": "FAIL",
+      "predicted_decision": "FAIL",
+      "execution_status": "completed",
+      "termination_reason": "submission_received_ungraded",
+      "graded": true,
+      "strict_pass": true,
+      "decision_correct": true,
+      "score": 100,
+      "checks": [
+        {
+          "id": "identity",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "decision",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "governing",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "evidence",
+          "passed": true,
+          "weight": 20
+        },
+        {
+          "id": "blockers",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "observations",
+          "passed": true,
+          "weight": 5
+        },
+        {
+          "id": "coverage",
+          "passed": true,
+          "weight": 10
+        },
+        {
+          "id": "numerics",
+          "passed": true,
+          "weight": 25
+        }
+      ],
+      "artifact_status": "verified",
+      "trace_sha256": "5215421c1e4c2cfa225c9a98971c29aa9c890207ca5413cf866226a2950b6431",
+      "candidate_file_sha256": "e6d4f7552428e195231b8713ba57b3c9d720b3bdfb01bfcdf6a421c7bfcb96cf",
+      "candidate_sha256": "6895ddd4f8b73e79ea92bb4e6268f6da2bfcad5a89fb6b58e28e4a025ce7407d",
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "started_at": "2026-11-06T05:00:56.978000+00:00",
+      "completed_at": "2026-11-06T05:01:25.461000+00:00",
+      "duration_seconds": 28.484,
+      "turns": 10,
+      "usage": {
+        "input_tokens": 24367,
+        "output_tokens": 670,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_tokens": 209,
+        "total_tokens": 25037
+      },
+      "known_cost_nanousd": 2771700,
+      "known_cost_usd": 0.0027717,
+      "unresolved_reservations": 0,
+      "cost_complete": true,
+      "submission_sha256": "e1e1714b0af2fb5e13fbffac3841a0e2f898e17a21ef2d5a0a74f115510bc2ac"
+    }
+  ],
+  "metric_definitions": {
+    "strict_pass_rate_of_attempted": "Strict passes / every attempted trial, including errors and missing artifacts.",
+    "strict_pass_rate_of_graded": "Strict passes / trials with a preserved submission and reconciled grade.",
+    "false_pass_rate": "Predicted PASS / attempted trials whose reference is FAIL or HOLD. Inspect missing-output counts alongside this rate.",
+    "known_cost_usd": "Sum of settled token costs at reviewed prices. A lower bound when cost_complete is false; not an account invoice.",
+    "duration_seconds": "End-to-end runner elapsed time, including token counting, model responses and local tools."
+  },
+  "warnings": []
+}

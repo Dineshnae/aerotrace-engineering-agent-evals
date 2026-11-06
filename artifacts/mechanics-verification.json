@@ -1,0 +1,656 @@
+{
+  "method": "Independent assembled cubic-Hermite beam stiffness and consistent loads",
+  "checked_quantities": 72,
+  "passed": true,
+  "results": [
+    {
+      "case_id": "AT-001",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0010607142857142857,
+      "finite_element": 0.001060714285714558,
+      "absolute_error": 2.723515857283587e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-001",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -220.0,
+      "finite_element": -220.00000000008095,
+      "absolute_error": 8.094502845779061e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-001",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -19.8,
+      "finite_element": -19.800000000005888,
+      "absolute_error": 5.88684656577243e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-002",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0014464285714285716,
+      "finite_element": 0.0014464285714289426,
+      "absolute_error": 3.710139834245396e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-002",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -300.0000000001055,
+      "absolute_error": 1.0550138540565968e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-002",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -27.000000000007944,
+      "absolute_error": 7.94386778579792e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-007",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0010607142857142857,
+      "finite_element": 0.001060714285714558,
+      "absolute_error": 2.723515857283587e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-007",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -220.0,
+      "finite_element": -220.00000000008095,
+      "absolute_error": 8.094502845779061e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-007",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -19.8,
+      "finite_element": -19.800000000005888,
+      "absolute_error": 5.88684656577243e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-008",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0014464285714285716,
+      "finite_element": 0.0014464285714289426,
+      "absolute_error": 3.710139834245396e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-008",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -300.0000000001055,
+      "absolute_error": 1.0550138540565968e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-008",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -27.000000000007944,
+      "absolute_error": 7.94386778579792e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0003375,
+      "finite_element": 0.0003375000000000867,
+      "absolute_error": 8.668196369021608e-17,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -70.0,
+      "finite_element": -70.0000000000282,
+      "absolute_error": 2.8194335754960775e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -6.3,
+      "finite_element": -6.30000000000191,
+      "absolute_error": 1.9104717807749694e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-02",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0015910714285714289,
+      "finite_element": 0.001591071428571837,
+      "absolute_error": 4.0809369772354387e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-02",
+      "quantity": "root_reaction_n",
+      "closed_form": -330.0,
+      "finite_element": -330.00000000014006,
+      "absolute_error": 1.4006218407303095e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-02",
+      "quantity": "root_moment_nm",
+      "closed_form": -29.7,
+      "finite_element": -29.70000000000917,
+      "absolute_error": 9.169554004984093e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-03",
+      "quantity": "tip_deflection_m",
+      "closed_form": -0.00045000000000000004,
+      "finite_element": -0.00045000000000011757,
+      "absolute_error": 1.1752751549742868e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-03",
+      "quantity": "root_reaction_n",
+      "closed_form": 180.0,
+      "finite_element": 180.00000000003502,
+      "absolute_error": 3.501554601825774e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-011",
+      "load_case_id": "LC-03",
+      "quantity": "root_moment_nm",
+      "closed_form": 10.799999999999999,
+      "finite_element": 10.800000000002516,
+      "absolute_error": 2.517097641430155e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0003375,
+      "finite_element": 0.0003375000000000867,
+      "absolute_error": 8.668196369021608e-17,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -70.0,
+      "finite_element": -70.0000000000282,
+      "absolute_error": 2.8194335754960775e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -6.3,
+      "finite_element": -6.30000000000191,
+      "absolute_error": 1.9104717807749694e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-02",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0011571428571428572,
+      "finite_element": 0.0011571428571431539,
+      "absolute_error": 2.96637714392034e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-02",
+      "quantity": "root_reaction_n",
+      "closed_form": -240.0,
+      "finite_element": -240.00000000008095,
+      "absolute_error": 8.094502845779061e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-02",
+      "quantity": "root_moment_nm",
+      "closed_form": -21.599999999999998,
+      "finite_element": -21.60000000000634,
+      "absolute_error": 6.341593916658894e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-03",
+      "quantity": "tip_deflection_m",
+      "closed_form": -0.00045000000000000004,
+      "finite_element": -0.00045000000000011757,
+      "absolute_error": 1.1752751549742868e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-03",
+      "quantity": "root_reaction_n",
+      "closed_form": 180.0,
+      "finite_element": 180.00000000003502,
+      "absolute_error": 3.501554601825774e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-012",
+      "load_case_id": "LC-03",
+      "quantity": "root_moment_nm",
+      "closed_form": 10.799999999999999,
+      "finite_element": 10.800000000002516,
+      "absolute_error": 2.517097641430155e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-013",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.001999167013744273,
+      "finite_element": 0.001999167013743742,
+      "absolute_error": 5.312590645178972e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-013",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": 250.0,
+      "finite_element": 249.99999999998658,
+      "absolute_error": 1.3415046851150692e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-013",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -0.0,
+      "finite_element": 1.2039258479035198e-12,
+      "absolute_error": 1.2039258479035198e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-014",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.001999167013744273,
+      "finite_element": 0.001999167013743742,
+      "absolute_error": 5.312590645178972e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-014",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": 250.0,
+      "finite_element": 249.99999999998658,
+      "absolute_error": 1.3415046851150692e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-014",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -0.0,
+      "finite_element": 1.2039258479035198e-12,
+      "absolute_error": 1.2039258479035198e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-015",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": -0.00021696428571428593,
+      "finite_element": -0.00021696428571433922,
+      "absolute_error": 5.328853677766254e-17,
+      "passed": true
+    },
+    {
+      "case_id": "AT-015",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -180.0,
+      "finite_element": -179.99999999997902,
+      "absolute_error": 2.0975221559638157e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-015",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -0.0,
+      "finite_element": 1.2414097527724266e-12,
+      "absolute_error": 1.2414097527724266e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-016",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": -0.00021696428571428593,
+      "finite_element": -0.00021696428571433922,
+      "absolute_error": 5.328853677766254e-17,
+      "passed": true
+    },
+    {
+      "case_id": "AT-016",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -180.0,
+      "finite_element": -179.99999999997902,
+      "absolute_error": 2.0975221559638157e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-016",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -0.0,
+      "finite_element": 1.2414097527724266e-12,
+      "absolute_error": 1.2414097527724266e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-017",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 9.312169312169312e-05,
+      "finite_element": 9.312169312171185e-05,
+      "absolute_error": 1.872959252968709e-17,
+      "passed": true
+    },
+    {
+      "case_id": "AT-017",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -220.0,
+      "finite_element": -220.0000000000855,
+      "absolute_error": 8.549250196665525e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-017",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -8.8,
+      "finite_element": -8.800000000002225,
+      "absolute_error": 2.2239987629291136e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-018",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.013330285714285713,
+      "finite_element": 0.01333028571428617,
+      "absolute_error": 4.562322741819003e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-018",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -200.0,
+      "finite_element": -199.99999999997726,
+      "absolute_error": 2.2737367544323206e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-018",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -18.0,
+      "finite_element": -18.000000000000014,
+      "absolute_error": 1.4210854715202004e-14,
+      "passed": true
+    },
+    {
+      "case_id": "AT-019",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0014464285714285716,
+      "finite_element": 0.0014464285714289426,
+      "absolute_error": 3.710139834245396e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-019",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -300.0000000001055,
+      "absolute_error": 1.0550138540565968e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-019",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -27.000000000007944,
+      "absolute_error": 7.94386778579792e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-020",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0014464285714285716,
+      "finite_element": 0.0014464285714289426,
+      "absolute_error": 3.710139834245396e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-020",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -300.0000000001055,
+      "absolute_error": 1.0550138540565968e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-020",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -27.000000000007944,
+      "absolute_error": 7.94386778579792e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-021",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0017125714285714285,
+      "finite_element": 0.0017125714285718679,
+      "absolute_error": 4.393187202911264e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-021",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -355.19999999999993,
+      "finite_element": -355.20000000014807,
+      "absolute_error": 1.4813394955126569e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-021",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -31.967999999999993,
+      "finite_element": -31.968000000009816,
+      "absolute_error": 9.823253321883385e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-022",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0017159999999999999,
+      "finite_element": 0.0017160000000004398,
+      "absolute_error": 4.399692415946177e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-022",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -355.911111111111,
+      "finite_element": -355.9111111112634,
+      "absolute_error": 1.523972059658263e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-022",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -32.03199999999999,
+      "finite_element": -32.03200000000991,
+      "absolute_error": 9.919176591210999e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-023",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0010607142857142857,
+      "finite_element": 0.001060714285714558,
+      "absolute_error": 2.723515857283587e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-023",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -220.0,
+      "finite_element": -220.00000000008095,
+      "absolute_error": 8.094502845779061e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-023",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -19.8,
+      "finite_element": -19.800000000005888,
+      "absolute_error": 5.88684656577243e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-024",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0010607142857142857,
+      "finite_element": 0.001060714285714558,
+      "absolute_error": 2.723515857283587e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-024",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -220.0,
+      "finite_element": -220.00000000008095,
+      "absolute_error": 8.094502845779061e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-024",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -19.8,
+      "finite_element": -19.800000000005888,
+      "absolute_error": 5.88684656577243e-12,
+      "passed": true
+    },
+    {
+      "case_id": "AT-027",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0009108704706372344,
+      "finite_element": 0.0009108704706372329,
+      "absolute_error": 1.5178830414797062e-18,
+      "passed": true
+    },
+    {
+      "case_id": "AT-027",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -299.99999999998,
+      "absolute_error": 2.000888343900442e-11,
+      "passed": true
+    },
+    {
+      "case_id": "AT-027",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -26.99999999999943,
+      "absolute_error": 5.684341886080801e-13,
+      "passed": true
+    },
+    {
+      "case_id": "AT-028",
+      "load_case_id": "LC-01",
+      "quantity": "tip_deflection_m",
+      "closed_form": 0.0014464285714285716,
+      "finite_element": 0.0014464285714289426,
+      "absolute_error": 3.710139834245396e-16,
+      "passed": true
+    },
+    {
+      "case_id": "AT-028",
+      "load_case_id": "LC-01",
+      "quantity": "root_reaction_n",
+      "closed_form": -300.0,
+      "finite_element": -300.0000000001055,
+      "absolute_error": 1.0550138540565968e-10,
+      "passed": true
+    },
+    {
+      "case_id": "AT-028",
+      "load_case_id": "LC-01",
+      "quantity": "root_moment_nm",
+      "closed_form": -27.0,
+      "finite_element": -27.000000000007944,
+      "absolute_error": 7.94386778579792e-12,
+      "passed": true
+    }
+  ],
+  "scope": "Cross-checks tip displacement and support reactions; peak stress checked by separate mechanics tests. Shared input validation; no experimental validation."
+}

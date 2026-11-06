@@ -1,0 +1,32 @@
+name: Verify AEROTRACE
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify and regenerate offline reports
+        run: python -m aerotrace demo
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check site/dist/app.js
+          node --check site/dist/grade-browser.js
+      - name: Build clean source archive
+        run: python scripts/package-release.py
