@@ -1,141 +1,1535 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f4f2ea">
-  <meta name="description" content="AEROTRACE is an open engineering change-review benchmark: evidence provenance, structural reasoning and justified deferral for AI agents. Built by Dinesh Natarajan with AI assistance.">
-  <title>AEROTRACE — Evidence before approval</title>
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261106-study">
-  <script src="grade-browser.js?v=20261106-study" defer></script>
-  <script src="app.js?v=20261106-study" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEROTRACE: engineering reviews for AI agents</title>
+<meta name="description"
+  content="An open benchmark of 28 engineering reviews for AI agents. The agent finds out which documents count, calculates the beam and decides PASS, FAIL or HOLD.">
+<meta name="theme-color" content="#0a0f11">
+<link rel="canonical" href="https://dineshnae.github.io/aerotrace-engineering-agent-evals/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AEROTRACE">
+<meta property="og:url" content="https://dineshnae.github.io/aerotrace-engineering-agent-evals/">
+<meta property="og:title" content="AEROTRACE: engineering reviews for AI agents">
+<meta property="og:description"
+  content="An open benchmark of 28 engineering reviews for AI agents. The agent finds out which documents count, calculates the beam and decides PASS, FAIL or HOLD.">
+<meta property="og:image" content="https://dineshnae.github.io/aerotrace-engineering-agent-evals/assets/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt"
+  content="A clamped beam bent by a force. With the released drawing the tip stays within the limit: PASS. With the thinner drawing it goes beyond the limit: FAIL.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dineshnae.github.io/aerotrace-engineering-agent-evals/assets/social.png">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="grade-browser.js" defer></script>
+<script src="core.js" defer></script>
+<script src="draw.js" defer></script>
+<script src="app.js" defer></script>
+<script src="results.js" defer></script>
+<script src="method.js" defer></script>
+<!-- Without scripts all four views stand one below the other, and what needs a script stays away -->
+<noscript><style>
+.view[hidden] { display: block !important }
+.live { display: none !important }
+.early svg { visibility: visible !important }
+#r-field { min-height: 0 !important }
+</style></noscript>
 </head>
+<!-- scripts/prerender-page.mjs writes the inside of every element with data-fill: numbers, tables and pictures, all from the data
+     files. Its "check" runs with the tests, so that no number here can drift away from the data. -->
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="masthead">
-    <a class="wordmark" href="#overview" aria-label="AEROTRACE overview">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29 17 5h4l12 24h-7L19 14l-8 15Z" fill="currentColor"/><path d="M14 23h13v4H12Z" fill="var(--accent)"/></svg>
-      <span>AEROTRACE<span class="wordmark-sub">ENGINEERING AGENT EVALUATIONS</span></span>
-    </a>
-    <nav class="primary-nav" aria-label="Main navigation">
-      <a href="#overview" data-nav="overview" aria-current="page">Overview</a>
-      <a href="#lab" data-nav="lab">Case lab</a>
-      <a href="#results" data-nav="results">Results</a>
-      <a href="#protocol" data-nav="protocol">Protocol</a>
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="bar" aria-label="Main">
+  <a class="name" href="#overview"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M3 2v16"/><path class="bent"
+    d="M4 8C11 8 17 10.5 23 15"/></svg>AEROTRACE</a>
+  <ul>
+    <li><a href="#lab" data-nav="lab">Case lab</a></li>
+    <li><a href="#results" data-nav="results">Results</a></li>
+    <li><a href="#protocol" data-nav="protocol">Method</a></li>
+    <li><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals">GitHub</a></li>
+  </ul>
+</nav>
+<main id="main" tabindex="-1">
+
+
+<!-- ==== start page ==== The empty places in noscript are the targets of the navigation when no script runs -->
+<noscript><span id="overview"></span></noscript>
+<div id="view-overview" class="view">
+<header class="hero" id="top">
+  <div class="stage">
+    <h1>One approval changes the right answer.</h1>
+    <p class="lead">AEROTRACE is an open benchmark of <span data-fill="cases">28</span> engineering reviews for AI agents. The agent gets
+      the data sheets of a part, finds out which ones count, calculates the beam, and decides PASS or FAIL, or HOLD when the documents do not
+      allow a decision.</p>
+    <fieldset class="revs">
+      <legend>Three drawings of one part</legend>
+      <p>The newest released drawing counts. <span class="live">Change the status of C.</span></p>
+      <ul id="revlist" data-fill="revisions">
+<li data-rev="A"><svg viewBox="0 0 180 20" width="180" height="20" aria-hidden="true"><rect x=".75" y="1" width="178.5" height="18"/></svg><b>A,
+9&nbsp;mm</b><span>superseded</span></li>
+<li data-rev="B" class="on"><svg viewBox="0 0 180 20" width="180" height="20" aria-hidden="true"><rect x=".75" y="3" width="178.5" height="14"/>
+</svg><b>B, 7&nbsp;mm</b><span>released</span></li>
+<li data-rev="C"><svg viewBox="0 0 180 20" width="180" height="20" aria-hidden="true"><rect x=".75" y="4" width="178.5" height="12"/></svg><b>C,
+6&nbsp;mm</b><span id="status-c">draft or released</span></li>
+</ul>
+    </fieldset>
+    <figure class="bend">
+      <div id="scene" data-fill="scene">
+<svg viewBox="0 0 1440 347" width="1440" height="347" aria-hidden="true" focusable="false">
+<defs>
+<path id="ax" d="M100 66C364.53 66 629.07 126.24 893.6 186.48" fill="none"/>
+<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="100" x2="893.6" y1="0" y2="0">
+<stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<mask id="mx" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="347"><rect x="0" y="0" width="1440" height="347" fill="url(#fade)"/></mask>
+<pattern id="hatch" width="11" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+<path d="M0 0V20" stroke="#8fd6de" stroke-width="1.6"/>
+</pattern>
+<linearGradient id="wg"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="347"><rect x="0" width="100" height="347" fill="url(#wg)"/></mask>
+</defs>
+<g mask="url(#wm)"><rect x="0" width="100" y="6" height="120" fill="url(#hatch)"/></g>
+<path class="rest" d="M100 66H856.6"/>
+<path class="ghost" d="M100 66C364.53 66 629.07 161.66 893.6 257.31"/>
+<path class="limit" d="M823.6 224.72H1440"/>
+<use href="#ax" stroke="#1a4c57" stroke-width="61.72"/>
+<g mask="url(#mx)"><use href="#ax" stroke-width="61.72" stroke="#77d4df"/>
+<use href="#ax" stroke-width="59.67" stroke="#72d1dc"/>
+<use href="#ax" stroke-width="57.61" stroke="#6fccd7"/>
+<use href="#ax" stroke-width="55.55" stroke="#6cc7d2"/>
+<use href="#ax" stroke-width="53.49" stroke="#69c3ce"/>
+<use href="#ax" stroke-width="51.44" stroke="#66bec9"/>
+<use href="#ax" stroke-width="49.38" stroke="#63b9c4"/>
+<use href="#ax" stroke-width="47.32" stroke="#60b5c0"/>
+<use href="#ax" stroke-width="45.26" stroke="#5db0bb"/>
+<use href="#ax" stroke-width="43.21" stroke="#5aabb6"/>
+<use href="#ax" stroke-width="41.15" stroke="#56a7b2"/>
+<use href="#ax" stroke-width="39.09" stroke="#53a2ad"/>
+<use href="#ax" stroke-width="37.03" stroke="#509da8"/>
+<use href="#ax" stroke-width="34.98" stroke="#4d99a4"/>
+<use href="#ax" stroke-width="32.92" stroke="#4a949f"/>
+<use href="#ax" stroke-width="30.86" stroke="#478f9a"/>
+<use href="#ax" stroke-width="28.8" stroke="#448b96"/>
+<use href="#ax" stroke-width="26.75" stroke="#418691"/>
+<use href="#ax" stroke-width="24.69" stroke="#3e818c"/>
+<use href="#ax" stroke-width="22.63" stroke="#3b7d88"/>
+<use href="#ax" stroke-width="20.57" stroke="#377883"/>
+<use href="#ax" stroke-width="18.52" stroke="#34747f"/>
+<use href="#ax" stroke-width="16.46" stroke="#316f7a"/>
+<use href="#ax" stroke-width="14.4" stroke="#2e6a75"/>
+<use href="#ax" stroke-width="12.34" stroke="#2b6671"/>
+<use href="#ax" stroke-width="10.29" stroke="#28616c"/>
+<use href="#ax" stroke-width="8.23" stroke="#255c67"/>
+<use href="#ax" stroke-width="6.17" stroke="#225863"/>
+<use href="#ax" stroke-width="4.11" stroke="#1f535e"/>
+<use href="#ax" stroke-width="2.06" stroke="#1c4e59"/></g>
+<path class="iso" d="M99.97 71.53L116.48 71.73L132.96 72.08L149.44 72.59L165.91 73.25L182.39 74.06L198.86 75.02L215.34 76.12L231.81 77.36L248.27 78.74
+L264.74 80.26L281.21 81.91L297.67 83.69L314.13 85.6L330.59 87.64L347.04 89.8L363.49 92.08L379.94 94.48L396.38 97L412.82 99.64L429.26 102.39
+L445.69 105.26L462.11 108.25L478.53 111.34L494.94 114.56L511.34 117.88L527.73 121.33L544.11 124.89L560.48 128.58L576.83 132.4L593.17 136.36
+L609.48 140.47L625.77 144.74L642.04 149.18L658.27 153.83L674.45 158.72L690.58 163.88L706.64 169.38L722.62 175.32L738.47 181.81L744.71 184.58
+M100.03 60.47L116.59 60.43L133.17 60.54L149.76 60.79L166.35 61.19L182.94 61.72L199.54 62.39L216.13 63.19L232.73 64.12L249.33 65.17L265.92 66.34
+L282.53 67.62L299.13 69.01L315.74 70.52L332.35 72.12L348.96 73.82L365.57 75.62L382.19 77.5L398.82 79.47L415.44 81.52L432.08 83.64L448.71 85.83
+L465.36 88.08L482.01 90.39L498.66 92.74L515.33 95.14L532 97.57L548.69 100.02L565.39 102.49L582.1 104.96L598.83 107.41L615.58 109.83L632.36 112.2
+L649.16 114.5L666 116.7L682.88 118.75L699.82 120.6L716.82 122.19L733.92 123.43L751.13 124.17L758 124.3M99.95 77.06L116.43 77.38L132.85 77.85
+L149.28 78.49L165.7 79.28L182.11 80.23L198.53 81.33L214.94 82.58L231.35 83.99L247.75 85.53L264.15 87.22L280.55 89.06L296.94 91.03L313.32 93.15
+L329.71 95.4L346.08 97.79L362.45 100.31L378.81 102.97L395.17 105.77L411.51 108.7L427.85 111.77L444.18 114.98L460.49 118.33L476.79 121.82L493.08 125.46
+L509.34 129.25L525.59 133.21L541.82 137.33L558.02 141.63L574.2 146.13L590.33 150.84L603.1 154.75M100.05 54.94L116.64 54.78L133.28 54.77L149.92 54.89
+L166.57 55.16L183.22 55.56L199.87 56.08L216.53 56.73L233.19 57.5L249.85 58.38L266.52 59.37L283.19 60.47L299.86 61.67L316.54 62.97L333.23 64.36
+L349.92 65.83L366.62 67.38L383.32 69.01L400.03 70.7L416.75 72.46L433.48 74.26L450.22 76.11L466.98 78L483.74 79.91L500.52 81.84L517.32 83.77
+L534.14 85.69L550.98 87.59L567.84 89.44L584.74 91.23L601.67 92.93L615.11 94.2M99.92 82.6L116.37 83.03L132.75 83.62L149.11 84.39L165.48 85.31
+L181.84 86.4L198.19 87.65L214.54 89.05L230.89 90.61L247.22 92.32L263.56 94.19L279.89 96.2L296.21 98.37L312.52 100.69L328.83 103.16L345.12 105.78
+L361.41 108.54L377.69 111.46L393.95 114.54L410.2 117.76L426.44 121.15L442.66 124.7L458.87 128.41L461.93 129.14M100.08 49.4L116.69 49.13L133.39 49
+L150.09 49L166.79 49.13L183.5 49.39L200.21 49.77L216.93 50.26L233.65 50.87L250.38 51.59L267.11 52.41L283.85 53.33L300.59 54.34L317.35 55.43
+L334.11 56.6L350.88 57.84L367.66 59.15L384.45 60.52L401.25 61.94L418.06 63.39L434.89 64.88L451.74 66.39L468.6 67.91L471.79 68.21M99.9 88.13
+L116.32 88.67L132.64 89.39L148.95 90.28L165.26 91.34L181.56 92.57L197.85 93.96L214.14 95.51L230.42 97.23L246.7 99.11L262.97 101.15L279.23 103.35
+L295.48 105.71L311.72 108.23L321.22 109.8M100.1 43.87L116.74 43.48L133.49 43.22L150.25 43.1L167.01 43.1L183.78 43.22L200.55 43.45L217.32 43.8
+L234.11 44.25L250.9 44.8L267.7 45.45L284.51 46.18L301.32 47L318.15 47.88L328.01 48.45M99.87 93.66L116.27 94.32L132.53 95.17L148.79 96.18L165.04 97.37
+L180.99 98.71M100.13 38.34L116.8 37.83L133.6 37.45L150.41 37.2L167.23 37.07L183.75 37.05"/>
+<path class="edge" d="M99.85 96.86L116.24 96.94L132.49 97.17L148.75 97.54L165.01 98.06L181.28 98.72L197.56 99.52L213.84 100.46L230.13 101.53
+L246.42 102.73L262.72 104.05L279.03 105.5L295.34 107.06L311.66 108.75L327.99 110.54L344.32 112.45L360.66 114.47L377.01 116.59L393.36 118.81
+L409.72 121.12L426.08 123.54L442.45 126.04L458.83 128.63L475.22 131.31L491.61 134.07L508 136.91L524.4 139.82L540.81 142.81L557.23 145.87L573.65 148.99
+L590.07 152.17L606.51 155.42L622.94 158.72L639.39 162.07L655.84 165.48L672.3 168.93L688.76 172.42L705.23 175.96L721.7 179.53L738.18 183.13
+L754.66 186.77L771.15 190.43L787.65 194.12L804.15 197.83L820.66 201.56L837.17 205.3L853.69 209.05L870.22 212.81L886.75 216.57L900.45 156.39
+L883.92 152.62L867.37 148.86L850.83 145.1L834.27 141.35L817.71 137.61L801.15 133.89L784.58 130.19L768 126.5L751.42 122.85L734.83 119.22L718.24 115.62
+L701.64 112.06L685.04 108.53L668.43 105.05L651.81 101.61L635.19 98.22L618.56 94.88L601.93 91.6L585.29 88.37L568.64 85.21L551.99 82.11L535.33 79.07
+L518.67 76.11L501.99 73.23L485.32 70.42L468.64 67.69L451.95 65.05L435.25 62.5L418.55 60.03L401.84 57.67L385.13 55.4L368.41 53.23L351.68 51.17
+L334.95 49.21L318.21 47.37L301.46 45.64L284.71 44.03L267.95 42.55L251.18 41.19L234.41 39.95L217.63 38.85L200.84 37.89L184.05 37.06L167.25 36.38
+L150.45 35.84L133.64 35.45L116.82 35.22L100.15 35.14"/>
+<path class="wall" d="M100 6V126"/>
+<text class="part" opacity="1" dy="6"><textPath href="#ax" startOffset="50%" text-anchor="middle">Drawing B, 7 mm</textPath></text>
+<path class="load" d="M892.6 81.62V152.62m-8 -13l8 13l8 -13"/>
+<text class="force" x="892.6" y="71.62" text-anchor="middle">300 N</text>
+<g opacity="1"><g class="now"><circle cx="893.6" cy="186.48" r="5.5"/><text x="912.6" y="195.48">0.911 mm</text></g><g class="then"><circle cx="893.6"
+cy="257.31" r="4.5"/><text x="912.6" y="263.31">1.446 mm if C is released</text></g></g>
+<text class="allowed" x="1340" y="263.31" text-anchor="end" opacity="1">1.2 mm allowed</text>
+<text class="word" x="1340" y="207.72" style="font-size:94.37px" text-anchor="end" opacity="1">PASS</text>
+<text class="what" x="1340" y="126.66" text-anchor="end" opacity="1">Right decision</text>
+</svg>
+</div>
+      <figcaption>
+        <p id="readout" aria-live="polite" data-fill="readout">
+While C is a draft, drawing B counts: the tip moves down by 0.911 mm, 1.2 mm is allowed, and the right decision is PASS. Once C is released, it is
+1.446 mm and FAIL.
+</p>
+        <p class="small" id="scale" data-fill="scale">
+Cases AT-027 and AT-028. Length and thickness are to scale, the deflection is drawn 15 times larger. Brighter means more stress, with one line for
+every 20 MPa.
+</p>
+      </figcaption>
+    </figure>
+    <p class="go">
+      <a class="button first" id="open-pair" href="#lab/AT-027">Open case AT-027</a>
+      <a class="button" href="#results">Results</a>
+      <a class="button" href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals">Code on GitHub</a>
+    </p>
+  </div>
+</header>
+
+<section class="band" id="finding">
+  <div class="two head">
+    <h2>Every decision was right. Two numbers were not.</h2>
+    <p class="lead">On <span data-fill="date">6 November 2026</span> two OpenAI models answered all <span data-fill="cases">28</span> cases
+      <span data-fill="repeats">three</span> times each, <span data-fill="trials">168</span> answers in all. No part was approved that should
+      have been stopped. Both scores are too close to the maximum to say which model is better, and all cases are public.</p>
+  </div>
+  <figure>
+    <figcaption class="small soft">One dot is one answer. A cross is an answer that the grader did not accept.</figcaption>
+    <div id="dots" class="early" data-fill="dots">
+<svg class="dots" viewBox="0 0 1240 227" width="1240" height="227" role="img"
+aria-label="168 answers. gpt-6.1-sol: 84 of 84 accepted. gpt-6-luna: 82 of 84 accepted. Not accepted: gpt-6-luna, AT-012, run 2; gpt-6-luna, AT-017, run 3.">
+<text class="soft" x="0" y="16" text-anchor="start">Case</text><text class="soft" x="184.13" y="16" text-anchor="middle">1</text><text class="soft"
+x="216.38" y="16" text-anchor="middle">2</text><text class="soft" x="261.63" y="16" text-anchor="middle">3</text><text class="soft" x="293.88" y="16"
+text-anchor="middle">4</text><text class="soft" x="339.13" y="16" text-anchor="middle">5</text><text class="soft" x="371.38" y="16"
+text-anchor="middle">6</text><text class="soft" x="416.63" y="16" text-anchor="middle">7</text><text class="soft" x="448.88" y="16"
+text-anchor="middle">8</text><text class="soft" x="494.13" y="16" text-anchor="middle">9</text><text class="soft" x="526.38" y="16"
+text-anchor="middle">10</text><text class="soft" x="571.63" y="16" text-anchor="middle">11</text><text class="soft" x="603.88" y="16"
+text-anchor="middle">12</text><text class="soft" x="649.13" y="16" text-anchor="middle">13</text><text class="soft" x="681.38" y="16"
+text-anchor="middle">14</text><text class="soft" x="726.63" y="16" text-anchor="middle">15</text><text class="soft" x="758.88" y="16"
+text-anchor="middle">16</text><text class="soft" x="804.13" y="16" text-anchor="middle">17</text><text class="soft" x="836.38" y="16"
+text-anchor="middle">18</text><text class="soft" x="881.63" y="16" text-anchor="middle">19</text><text class="soft" x="913.88" y="16"
+text-anchor="middle">20</text><text class="soft" x="959.13" y="16" text-anchor="middle">21</text><text class="soft" x="991.38" y="16"
+text-anchor="middle">22</text><text class="soft" x="1036.63" y="16" text-anchor="middle">23</text><text class="soft" x="1068.88" y="16"
+text-anchor="middle">24</text><text class="soft" x="1114.13" y="16" text-anchor="middle">25</text><text class="soft" x="1146.38" y="16"
+text-anchor="middle">26</text><text class="soft" x="1191.63" y="16" text-anchor="middle">27</text><text class="soft" x="1223.88" y="16"
+text-anchor="middle">28</text><text class="name" x="0" y="50" text-anchor="start">gpt-6.1-sol</text><text class="count" x="0" y="73"
+text-anchor="start">84 of 84 accepted</text><text class="name" x="0" y="141" text-anchor="start">gpt-6-luna</text><text class="count" x="0" y="164"
+text-anchor="start">82 of 84 accepted</text><circle cx="184.13" cy="44" r="7.5"/><circle cx="184.13" cy="135" r="7.5"/><circle cx="216.38" cy="44"
+r="7.5"/><circle cx="216.38" cy="135" r="7.5"/><circle cx="261.63" cy="44" r="7.5"/><circle cx="261.63" cy="135" r="7.5"/><circle cx="293.88" cy="44"
+r="7.5"/><circle cx="293.88" cy="135" r="7.5"/><circle cx="339.13" cy="44" r="7.5"/><circle cx="339.13" cy="135" r="7.5"/><circle cx="371.38" cy="44"
+r="7.5"/><circle cx="371.38" cy="135" r="7.5"/><circle cx="416.63" cy="44" r="7.5"/><circle cx="416.63" cy="135" r="7.5"/><circle cx="448.88" cy="44"
+r="7.5"/><circle cx="448.88" cy="135" r="7.5"/><circle cx="494.13" cy="44" r="7.5"/><circle cx="494.13" cy="135" r="7.5"/><circle cx="526.38" cy="44"
+r="7.5"/><circle cx="526.38" cy="135" r="7.5"/><circle cx="571.63" cy="44" r="7.5"/><circle cx="571.63" cy="135" r="7.5"/><circle cx="603.88" cy="44"
+r="7.5"/><circle cx="603.88" cy="135" r="7.5"/><circle cx="649.13" cy="44" r="7.5"/><circle cx="649.13" cy="135" r="7.5"/><circle cx="681.38" cy="44"
+r="7.5"/><circle cx="681.38" cy="135" r="7.5"/><circle cx="726.63" cy="44" r="7.5"/><circle cx="726.63" cy="135" r="7.5"/><circle cx="758.88" cy="44"
+r="7.5"/><circle cx="758.88" cy="135" r="7.5"/><circle cx="804.13" cy="44" r="7.5"/><circle cx="804.13" cy="135" r="7.5"/><circle cx="836.38" cy="44"
+r="7.5"/><circle cx="836.38" cy="135" r="7.5"/><circle cx="881.63" cy="44" r="7.5"/><circle cx="881.63" cy="135" r="7.5"/><circle cx="913.88" cy="44"
+r="7.5"/><circle cx="913.88" cy="135" r="7.5"/><circle cx="959.13" cy="44" r="7.5"/><circle cx="959.13" cy="135" r="7.5"/><circle cx="991.38" cy="44"
+r="7.5"/><circle cx="991.38" cy="135" r="7.5"/><circle cx="1036.63" cy="44" r="7.5"/><circle cx="1036.63" cy="135" r="7.5"/><circle cx="1068.88"
+cy="44" r="7.5"/><circle cx="1068.88" cy="135" r="7.5"/><circle cx="1114.13" cy="44" r="7.5"/><circle cx="1114.13" cy="135" r="7.5"/><circle
+cx="1146.38" cy="44" r="7.5"/><circle cx="1146.38" cy="135" r="7.5"/><circle cx="1191.63" cy="44" r="7.5"/><circle cx="1191.63" cy="135" r="7.5"/>
+<circle cx="1223.88" cy="44" r="7.5"/><circle cx="1223.88" cy="135" r="7.5"/><circle cx="184.13" cy="67" r="7.5"/><circle cx="184.13" cy="158"
+r="7.5"/><circle cx="216.38" cy="67" r="7.5"/><circle cx="216.38" cy="158" r="7.5"/><circle cx="261.63" cy="67" r="7.5"/><circle cx="261.63" cy="158"
+r="7.5"/><circle cx="293.88" cy="67" r="7.5"/><circle cx="293.88" cy="158" r="7.5"/><circle cx="339.13" cy="67" r="7.5"/><circle cx="339.13" cy="158"
+r="7.5"/><circle cx="371.38" cy="67" r="7.5"/><circle cx="371.38" cy="158" r="7.5"/><circle cx="416.63" cy="67" r="7.5"/><circle cx="416.63" cy="158"
+r="7.5"/><circle cx="448.88" cy="67" r="7.5"/><circle cx="448.88" cy="158" r="7.5"/><circle cx="494.13" cy="67" r="7.5"/><circle cx="494.13" cy="158"
+r="7.5"/><circle cx="526.38" cy="67" r="7.5"/><circle cx="526.38" cy="158" r="7.5"/><circle cx="571.63" cy="67" r="7.5"/><circle cx="571.63" cy="158"
+r="7.5"/><circle cx="603.88" cy="67" r="7.5"/><circle cx="649.13" cy="67" r="7.5"/><circle cx="649.13" cy="158" r="7.5"/><circle cx="681.38" cy="67"
+r="7.5"/><circle cx="681.38" cy="158" r="7.5"/><circle cx="726.63" cy="67" r="7.5"/><circle cx="726.63" cy="158" r="7.5"/><circle cx="758.88" cy="67"
+r="7.5"/><circle cx="758.88" cy="158" r="7.5"/><circle cx="804.13" cy="67" r="7.5"/><circle cx="804.13" cy="158" r="7.5"/><circle cx="836.38" cy="67"
+r="7.5"/><circle cx="836.38" cy="158" r="7.5"/><circle cx="881.63" cy="67" r="7.5"/><circle cx="881.63" cy="158" r="7.5"/><circle cx="913.88" cy="67"
+r="7.5"/><circle cx="913.88" cy="158" r="7.5"/><circle cx="959.13" cy="67" r="7.5"/><circle cx="959.13" cy="158" r="7.5"/><circle cx="991.38" cy="67"
+r="7.5"/><circle cx="991.38" cy="158" r="7.5"/><circle cx="1036.63" cy="67" r="7.5"/><circle cx="1036.63" cy="158" r="7.5"/><circle cx="1068.88"
+cy="67" r="7.5"/><circle cx="1068.88" cy="158" r="7.5"/><circle cx="1114.13" cy="67" r="7.5"/><circle cx="1114.13" cy="158" r="7.5"/><circle
+cx="1146.38" cy="67" r="7.5"/><circle cx="1146.38" cy="158" r="7.5"/><circle cx="1191.63" cy="67" r="7.5"/><circle cx="1191.63" cy="158" r="7.5"/>
+<circle cx="1223.88" cy="67" r="7.5"/><circle cx="1223.88" cy="158" r="7.5"/><circle cx="184.13" cy="90" r="7.5"/><circle cx="184.13" cy="181"
+r="7.5"/><circle cx="216.38" cy="90" r="7.5"/><circle cx="216.38" cy="181" r="7.5"/><circle cx="261.63" cy="90" r="7.5"/><circle cx="261.63" cy="181"
+r="7.5"/><circle cx="293.88" cy="90" r="7.5"/><circle cx="293.88" cy="181" r="7.5"/><circle cx="339.13" cy="90" r="7.5"/><circle cx="339.13" cy="181"
+r="7.5"/><circle cx="371.38" cy="90" r="7.5"/><circle cx="371.38" cy="181" r="7.5"/><circle cx="416.63" cy="90" r="7.5"/><circle cx="416.63" cy="181"
+r="7.5"/><circle cx="448.88" cy="90" r="7.5"/><circle cx="448.88" cy="181" r="7.5"/><circle cx="494.13" cy="90" r="7.5"/><circle cx="494.13" cy="181"
+r="7.5"/><circle cx="526.38" cy="90" r="7.5"/><circle cx="526.38" cy="181" r="7.5"/><circle cx="571.63" cy="90" r="7.5"/><circle cx="571.63" cy="181"
+r="7.5"/><circle cx="603.88" cy="90" r="7.5"/><circle cx="603.88" cy="181" r="7.5"/><circle cx="649.13" cy="90" r="7.5"/><circle cx="649.13" cy="181"
+r="7.5"/><circle cx="681.38" cy="90" r="7.5"/><circle cx="681.38" cy="181" r="7.5"/><circle cx="726.63" cy="90" r="7.5"/><circle cx="726.63" cy="181"
+r="7.5"/><circle cx="758.88" cy="90" r="7.5"/><circle cx="758.88" cy="181" r="7.5"/><circle cx="804.13" cy="90" r="7.5"/><circle cx="836.38" cy="90"
+r="7.5"/><circle cx="836.38" cy="181" r="7.5"/><circle cx="881.63" cy="90" r="7.5"/><circle cx="881.63" cy="181" r="7.5"/><circle cx="913.88" cy="90"
+r="7.5"/><circle cx="913.88" cy="181" r="7.5"/><circle cx="959.13" cy="90" r="7.5"/><circle cx="959.13" cy="181" r="7.5"/><circle cx="991.38" cy="90"
+r="7.5"/><circle cx="991.38" cy="181" r="7.5"/><circle cx="1036.63" cy="90" r="7.5"/><circle cx="1036.63" cy="181" r="7.5"/><circle cx="1068.88"
+cy="90" r="7.5"/><circle cx="1068.88" cy="181" r="7.5"/><circle cx="1114.13" cy="90" r="7.5"/><circle cx="1114.13" cy="181" r="7.5"/><circle
+cx="1146.38" cy="90" r="7.5"/><circle cx="1146.38" cy="181" r="7.5"/><circle cx="1191.63" cy="90" r="7.5"/><circle cx="1191.63" cy="181" r="7.5"/>
+<circle cx="1223.88" cy="90" r="7.5"/><circle cx="1223.88" cy="181" r="7.5"/><path class="lead-line" d="M593.38 158H587.75V202.5H587.75V227"/><path
+class="cross" d="M596.75 150.88L611 165.13M611 150.88L596.75 165.13"/><path class="lead-line" d="M804.13 193.5V202.5H804.13V227"/><path class="cross"
+d="M797 173.88L811.25 188.13M811.25 173.88L797 188.13"/></svg>
+</div>
+  </figure>
+  <div class="two slips">
+    <article>
+      <h3>A minus sign got lost</h3>
+      <p>AT-012, second of three runs of gpt-6-luna. The third load pulls up. Without its sign the tip moves down.</p>
+      <div class="pic early" data-slip="AT-012" data-fill="lost-sign">
+<svg class="beam" viewBox="0 0 592 258" width="592" height="258" aria-hidden="true"><path class="dim" d="M24 232.5H379.6M24 227.5v10M261.1 227.5v10
+M379.6 227.5v10"/><path class="drop" d="M261.1 225.5V138.9"/><text class="soft" x="261.1" y="252.5" text-anchor="middle">60</text><text class="soft"
+x="379.6" y="252.5" text-anchor="middle">90 mm</text><path class="clamp" d="M14 107.7L96.4 43.8V130.7L14 194.6Z"/><path class="hatch" d="M14 107.7
+l-9 8M14 116.7l-9 8M14 125.7l-9 8M14 134.7l-9 8M14 143.7l-9 8M14 152.7l-9 8M14 161.7l-9 8M14 170.7l-9 8M14 179.7l-9 8M14 188.7l-9 8"/><path
+class="edge" d="M14 107.7V194.6"/><path class="load" d="M261.1 200.3V144.9"/><path class="point" d="M255.6 148.9h11L261.1 137.9z"/><g
+class="other wrong"><path class="faces" d="M24 131.6L31.4 131.6L38.8 131.7L46.2 131.8L53.6 132L61 132.3L68.4 132.6L75.9 132.9L83.3 133.3L90.7 133.7
+L98.1 134.2L105.5 134.7L112.9 135.3L120.3 135.9L127.7 136.5L135.1 137.2L142.5 137.9L149.9 138.6L157.3 139.4L164.7 140.2L172.2 141L179.6 141.8
+L187 142.7L194.4 143.5L201.8 144.4L209.2 145.3L216.6 146.2L224 147.2L231.4 148.1L238.8 149L246.2 150L253.6 150.9L261.1 151.9L268.5 152.8L275.9 153.8
+L283.3 154.7L290.7 155.7L298.1 156.6L305.5 157.6L312.9 158.5L320.3 159.5L327.7 160.4L335.1 161.4L342.5 162.4L349.9 163.3L357.4 164.3L364.8 165.2
+L372.2 166.2L379.6 167.1L442 118.7L434.6 117.7L427.2 116.8L419.8 115.8L412.4 114.9L405 113.9L397.6 113L390.1 112L382.7 111L375.3 110.1L367.9 109.1
+L360.5 108.2L353.1 107.2L345.7 106.3L338.3 105.3L330.9 104.4L323.5 103.4L316.1 102.5L308.7 101.5L301.3 100.6L293.8 99.6L286.4 98.7L279 97.8L271.6 96.9
+L264.2 96L256.8 95.1L249.4 94.2L242 93.4L234.6 92.5L227.2 91.7L219.8 90.9L212.4 90.2L204.9 89.5L197.5 88.8L190.1 88.1L182.7 87.5L175.3 86.9L167.9 86.3
+L160.5 85.8L153.1 85.3L145.7 84.9L138.3 84.5L130.9 84.1L123.5 83.8L116.1 83.6L108.6 83.4L101.2 83.2L93.8 83.1L86.4 83.1ZM24 155.3L31.4 155.3
+L38.8 155.4L46.2 155.5L53.6 155.7L61 156L68.4 156.3L75.9 156.6L83.3 157L90.7 157.4L98.1 157.9L105.5 158.5L112.9 159L120.3 159.6L127.7 160.2
+L135.1 160.9L142.5 161.6L149.9 162.3L157.3 163.1L164.7 163.9L172.2 164.7L179.6 165.5L187 166.4L194.4 167.2L201.8 168.1L209.2 169L216.6 169.9L224 170.9
+L231.4 171.8L238.8 172.7L246.2 173.7L253.6 174.6L261.1 175.6L268.5 176.5L275.9 177.5L283.3 178.4L290.7 179.4L298.1 180.3L305.5 181.3L312.9 182.2
+L320.3 183.2L327.7 184.2L335.1 185.1L342.5 186.1L349.9 187L357.4 188L364.8 188.9L372.2 189.9L379.6 190.8L379.6 167.1L372.2 166.2L364.8 165.2
+L357.4 164.3L349.9 163.3L342.5 162.4L335.1 161.4L327.7 160.4L320.3 159.5L312.9 158.5L305.5 157.6L298.1 156.6L290.7 155.7L283.3 154.7L275.9 153.8
+L268.5 152.8L261.1 151.9L253.6 150.9L246.2 150L238.8 149L231.4 148.1L224 147.2L216.6 146.2L209.2 145.3L201.8 144.4L194.4 143.5L187 142.7L179.6 141.8
+L172.2 141L164.7 140.2L157.3 139.4L149.9 138.6L142.5 137.9L135.1 137.2L127.7 136.5L120.3 135.9L112.9 135.3L105.5 134.7L98.1 134.2L90.7 133.7
+L83.3 133.3L75.9 132.9L68.4 132.6L61 132.3L53.6 132L46.2 131.8L38.8 131.7L31.4 131.6L24 131.6ZM442 118.7L442 142.4L379.6 190.8L379.6 167.1Z"/><path
+class="edges" d="M24 131.6L31.4 131.6L38.8 131.7L46.2 131.8L53.6 132L61 132.3L68.4 132.6L75.9 132.9L83.3 133.3L90.7 133.7L98.1 134.2L105.5 134.7
+L112.9 135.3L120.3 135.9L127.7 136.5L135.1 137.2L142.5 137.9L149.9 138.6L157.3 139.4L164.7 140.2L172.2 141L179.6 141.8L187 142.7L194.4 143.5
+L201.8 144.4L209.2 145.3L216.6 146.2L224 147.2L231.4 148.1L238.8 149L246.2 150L253.6 150.9L261.1 151.9L268.5 152.8L275.9 153.8L283.3 154.7L290.7 155.7
+L298.1 156.6L305.5 157.6L312.9 158.5L320.3 159.5L327.7 160.4L335.1 161.4L342.5 162.4L349.9 163.3L357.4 164.3L364.8 165.2L372.2 166.2L379.6 167.1
+L442 118.7L434.6 117.7L427.2 116.8L419.8 115.8L412.4 114.9L405 113.9L397.6 113L390.1 112L382.7 111L375.3 110.1L367.9 109.1L360.5 108.2L353.1 107.2
+L345.7 106.3L338.3 105.3L330.9 104.4L323.5 103.4L316.1 102.5L308.7 101.5L301.3 100.6L293.8 99.6L286.4 98.7L279 97.8L271.6 96.9L264.2 96L256.8 95.1
+L249.4 94.2L242 93.4L234.6 92.5L227.2 91.7L219.8 90.9L212.4 90.2L204.9 89.5L197.5 88.8L190.1 88.1L182.7 87.5L175.3 86.9L167.9 86.3L160.5 85.8
+L153.1 85.3L145.7 84.9L138.3 84.5L130.9 84.1L123.5 83.8L116.1 83.6L108.6 83.4L101.2 83.2L93.8 83.1L86.4 83.1ZM24 131.6L24 155.3L31.4 155.3L38.8 155.4
+L46.2 155.5L53.6 155.7L61 156L68.4 156.3L75.9 156.6L83.3 157L90.7 157.4L98.1 157.9L105.5 158.5L112.9 159L120.3 159.6L127.7 160.2L135.1 160.9
+L142.5 161.6L149.9 162.3L157.3 163.1L164.7 163.9L172.2 164.7L179.6 165.5L187 166.4L194.4 167.2L201.8 168.1L209.2 169L216.6 169.9L224 170.9L231.4 171.8
+L238.8 172.7L246.2 173.7L253.6 174.6L261.1 175.6L268.5 176.5L275.9 177.5L283.3 178.4L290.7 179.4L298.1 180.3L305.5 181.3L312.9 182.2L320.3 183.2
+L327.7 184.2L335.1 185.1L342.5 186.1L349.9 187L357.4 188L364.8 188.9L372.2 189.9L379.6 190.8L379.6 167.1M442 118.7L442 142.4L379.6 190.8"/></g><defs>
+<linearGradient id="n1t" gradientUnits="userSpaceOnUse" x1="24" y1="131.6" x2="140.4" y2="281.6"><stop offset="0.0000" style="--u:0.338"/><stop
+offset="0.0238" style="--u:0.327"/><stop offset="0.0473" style="--u:0.316"/><stop offset="0.0707" style="--u:0.306"/><stop offset="0.0938"
+style="--u:0.295"/><stop offset="0.1166" style="--u:0.285"/><stop offset="0.1393" style="--u:0.274"/><stop offset="0.1618" style="--u:0.264"/><stop
+offset="0.1841" style="--u:0.253"/><stop offset="0.2061" style="--u:0.243"/><stop offset="0.2281" style="--u:0.232"/><stop offset="0.2498"
+style="--u:0.221"/><stop offset="0.2714" style="--u:0.211"/><stop offset="0.2928" style="--u:0.200"/><stop offset="0.3141" style="--u:0.190"/><stop
+offset="0.3352" style="--u:0.179"/><stop offset="0.3562" style="--u:0.169"/><stop offset="0.3771" style="--u:0.158"/><stop offset="0.3979"
+style="--u:0.148"/><stop offset="0.4185" style="--u:0.137"/><stop offset="0.4391" style="--u:0.127"/><stop offset="0.4596" style="--u:0.116"/><stop
+offset="0.4799" style="--u:0.105"/><stop offset="0.5002" style="--u:0.095"/><stop offset="0.5205" style="--u:0.084"/><stop offset="0.5406"
+style="--u:0.074"/><stop offset="0.5608" style="--u:0.063"/><stop offset="0.5808" style="--u:0.053"/><stop offset="0.6009" style="--u:0.042"/><stop
+offset="0.6209" style="--u:0.032"/><stop offset="0.6408" style="--u:0.021"/><stop offset="0.6608" style="--u:0.011"/><stop offset="0.6808"
+style="--u:0.000"/><stop offset="0.7007" style="--u:0.000"/><stop offset="0.7207" style="--u:0.000"/><stop offset="0.7406" style="--u:0.000"/><stop
+offset="0.7606" style="--u:0.000"/><stop offset="0.7805" style="--u:0.000"/><stop offset="0.8005" style="--u:0.000"/><stop offset="0.8204"
+style="--u:0.000"/><stop offset="0.8404" style="--u:0.000"/><stop offset="0.8603" style="--u:0.000"/><stop offset="0.8803" style="--u:0.000"/><stop
+offset="0.9002" style="--u:0.000"/><stop offset="0.9202" style="--u:0.000"/><stop offset="0.9401" style="--u:0.000"/><stop offset="0.9601"
+style="--u:0.000"/><stop offset="0.9800" style="--u:0.000"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n1f0"
+class="shade" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="379.6" y2="0"><stop offset="0.0000" style="--u:0.338"/><stop offset="0.0208"
+style="--u:0.327"/><stop offset="0.0417" style="--u:0.316"/><stop offset="0.0625" style="--u:0.306"/><stop offset="0.0833" style="--u:0.295"/><stop
+offset="0.1042" style="--u:0.285"/><stop offset="0.1250" style="--u:0.274"/><stop offset="0.1458" style="--u:0.264"/><stop offset="0.1667"
+style="--u:0.253"/><stop offset="0.1875" style="--u:0.243"/><stop offset="0.2083" style="--u:0.232"/><stop offset="0.2292" style="--u:0.221"/><stop
+offset="0.2500" style="--u:0.211"/><stop offset="0.2708" style="--u:0.200"/><stop offset="0.2917" style="--u:0.190"/><stop offset="0.3125"
+style="--u:0.179"/><stop offset="0.3333" style="--u:0.169"/><stop offset="0.3542" style="--u:0.158"/><stop offset="0.3750" style="--u:0.148"/><stop
+offset="0.3958" style="--u:0.137"/><stop offset="0.4167" style="--u:0.127"/><stop offset="0.4375" style="--u:0.116"/><stop offset="0.4583"
+style="--u:0.105"/><stop offset="0.4792" style="--u:0.095"/><stop offset="0.5000" style="--u:0.084"/><stop offset="0.5208" style="--u:0.074"/><stop
+offset="0.5417" style="--u:0.063"/><stop offset="0.5625" style="--u:0.053"/><stop offset="0.5833" style="--u:0.042"/><stop offset="0.6042"
+style="--u:0.032"/><stop offset="0.6250" style="--u:0.021"/><stop offset="0.6458" style="--u:0.011"/><stop offset="0.6667" style="--u:0.000"/><stop
+offset="0.6875" style="--u:0.000"/><stop offset="0.7083" style="--u:0.000"/><stop offset="0.7292" style="--u:0.000"/><stop offset="0.7500"
+style="--u:0.000"/><stop offset="0.7708" style="--u:0.000"/><stop offset="0.7917" style="--u:0.000"/><stop offset="0.8125" style="--u:0.000"/><stop
+offset="0.8333" style="--u:0.000"/><stop offset="0.8542" style="--u:0.000"/><stop offset="0.8750" style="--u:0.000"/><stop offset="0.8958"
+style="--u:0.000"/><stop offset="0.9167" style="--u:0.000"/><stop offset="0.9375" style="--u:0.000"/><stop offset="0.9583" style="--u:0.000"/><stop
+offset="0.9792" style="--u:0.000"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n1f1" class="shade"
+gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="379.6" y2="0"><stop offset="0.0000" style="--u:0.169"/><stop offset="0.0208" style="--u:0.163"/>
+<stop offset="0.0417" style="--u:0.158"/><stop offset="0.0625" style="--u:0.153"/><stop offset="0.0833" style="--u:0.148"/><stop offset="0.1042"
+style="--u:0.142"/><stop offset="0.1250" style="--u:0.137"/><stop offset="0.1458" style="--u:0.132"/><stop offset="0.1667" style="--u:0.127"/><stop
+offset="0.1875" style="--u:0.121"/><stop offset="0.2083" style="--u:0.116"/><stop offset="0.2292" style="--u:0.111"/><stop offset="0.2500"
+style="--u:0.105"/><stop offset="0.2708" style="--u:0.100"/><stop offset="0.2917" style="--u:0.095"/><stop offset="0.3125" style="--u:0.090"/><stop
+offset="0.3333" style="--u:0.084"/><stop offset="0.3542" style="--u:0.079"/><stop offset="0.3750" style="--u:0.074"/><stop offset="0.3958"
+style="--u:0.069"/><stop offset="0.4167" style="--u:0.063"/><stop offset="0.4375" style="--u:0.058"/><stop offset="0.4583" style="--u:0.053"/><stop
+offset="0.4792" style="--u:0.047"/><stop offset="0.5000" style="--u:0.042"/><stop offset="0.5208" style="--u:0.037"/><stop offset="0.5417"
+style="--u:0.032"/><stop offset="0.5625" style="--u:0.026"/><stop offset="0.5833" style="--u:0.021"/><stop offset="0.6042" style="--u:0.016"/><stop
+offset="0.6250" style="--u:0.011"/><stop offset="0.6458" style="--u:0.005"/><stop offset="0.6667" style="--u:0.000"/><stop offset="0.6875"
+style="--u:0.000"/><stop offset="0.7083" style="--u:0.000"/><stop offset="0.7292" style="--u:0.000"/><stop offset="0.7500" style="--u:0.000"/><stop
+offset="0.7708" style="--u:0.000"/><stop offset="0.7917" style="--u:0.000"/><stop offset="0.8125" style="--u:0.000"/><stop offset="0.8333"
+style="--u:0.000"/><stop offset="0.8542" style="--u:0.000"/><stop offset="0.8750" style="--u:0.000"/><stop offset="0.8958" style="--u:0.000"/><stop
+offset="0.9167" style="--u:0.000"/><stop offset="0.9375" style="--u:0.000"/><stop offset="0.9583" style="--u:0.000"/><stop offset="0.9792"
+style="--u:0.000"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n1f2" class="shade" gradientUnits="userSpaceOnUse"
+x1="24" y1="0" x2="379.6" y2="0"><stop offset="0.0000" style="--u:0.000"/><stop offset="0.0208" style="--u:0.000"/><stop offset="0.0417"
+style="--u:0.000"/><stop offset="0.0625" style="--u:0.000"/><stop offset="0.0833" style="--u:0.000"/><stop offset="0.1042" style="--u:0.000"/><stop
+offset="0.1250" style="--u:0.000"/><stop offset="0.1458" style="--u:0.000"/><stop offset="0.1667" style="--u:0.000"/><stop offset="0.1875"
+style="--u:0.000"/><stop offset="0.2083" style="--u:0.000"/><stop offset="0.2292" style="--u:0.000"/><stop offset="0.2500" style="--u:0.000"/><stop
+offset="0.2708" style="--u:0.000"/><stop offset="0.2917" style="--u:0.000"/><stop offset="0.3125" style="--u:0.000"/><stop offset="0.3333"
+style="--u:0.000"/><stop offset="0.3542" style="--u:0.000"/><stop offset="0.3750" style="--u:0.000"/><stop offset="0.3958" style="--u:0.000"/><stop
+offset="0.4167" style="--u:0.000"/><stop offset="0.4375" style="--u:0.000"/><stop offset="0.4583" style="--u:0.000"/><stop offset="0.4792"
+style="--u:0.000"/><stop offset="0.5000" style="--u:0.000"/><stop offset="0.5208" style="--u:0.000"/><stop offset="0.5417" style="--u:0.000"/><stop
+offset="0.5625" style="--u:0.000"/><stop offset="0.5833" style="--u:0.000"/><stop offset="0.6042" style="--u:0.000"/><stop offset="0.6250"
+style="--u:0.000"/><stop offset="0.6458" style="--u:0.000"/><stop offset="0.6667" style="--u:0.000"/><stop offset="0.6875" style="--u:0.000"/><stop
+offset="0.7083" style="--u:0.000"/><stop offset="0.7292" style="--u:0.000"/><stop offset="0.7500" style="--u:0.000"/><stop offset="0.7708"
+style="--u:0.000"/><stop offset="0.7917" style="--u:0.000"/><stop offset="0.8125" style="--u:0.000"/><stop offset="0.8333" style="--u:0.000"/><stop
+offset="0.8542" style="--u:0.000"/><stop offset="0.8750" style="--u:0.000"/><stop offset="0.8958" style="--u:0.000"/><stop offset="0.9167"
+style="--u:0.000"/><stop offset="0.9375" style="--u:0.000"/><stop offset="0.9583" style="--u:0.000"/><stop offset="0.9792" style="--u:0.000"/><stop
+offset="1.0000" style="--u:0.000"/></linearGradient></defs><path fill="url(#n1t)" d="M24 131.6L31.4 131.5L38.8 131.4L46.2 131.3L53.6 131.1L61 130.9
+L68.4 130.6L75.9 130.2L83.3 129.8L90.7 129.4L98.1 128.9L105.5 128.4L112.9 127.8L120.3 127.2L127.7 126.6L135.1 125.9L142.5 125.2L149.9 124.5
+L157.3 123.7L164.7 122.9L172.2 122.1L179.6 121.3L187 120.5L194.4 119.6L201.8 118.7L209.2 117.8L216.6 116.9L224 116L231.4 115L238.8 114.1L246.2 113.1
+L253.6 112.2L261.1 111.2L268.5 110.3L275.9 109.3L283.3 108.4L290.7 107.4L298.1 106.5L305.5 105.5L312.9 104.6L320.3 103.6L327.7 102.7L335.1 101.7
+L342.5 100.8L349.9 99.8L357.4 98.9L364.8 97.9L372.2 97L379.6 96L442 47.6L434.6 48.5L427.2 49.5L419.8 50.4L412.4 51.4L405 52.3L397.6 53.3L390.1 54.2
+L382.7 55.2L375.3 56.1L367.9 57.1L360.5 58L353.1 59L345.7 59.9L338.3 60.9L330.9 61.8L323.5 62.8L316.1 63.7L308.7 64.7L301.3 65.6L293.8 66.6L286.4 67.5
+L279 68.4L271.6 69.4L264.2 70.3L256.8 71.1L249.4 72L242 72.9L234.6 73.7L227.2 74.5L219.8 75.3L212.4 76L204.9 76.8L197.5 77.5L190.1 78.1L182.7 78.8
+L175.3 79.4L167.9 79.9L160.5 80.4L153.1 80.9L145.7 81.4L138.3 81.8L130.9 82.1L123.5 82.4L116.1 82.7L108.6 82.9L101.2 83L93.8 83.1L86.4 83.1Z"/><path
+fill="url(#n1f0)" d="M24 131.6L31.4 131.5L38.8 131.4L46.2 131.3L53.6 131.1L61 130.9L68.4 130.6L75.9 130.2L83.3 129.8L90.7 129.4L98.1 128.9L105.5 128.4
+L112.9 127.8L120.3 127.2L127.7 126.6L135.1 125.9L142.5 125.2L149.9 124.5L157.3 123.7L164.7 122.9L172.2 122.1L179.6 121.3L187 120.5L194.4 119.6
+L201.8 118.7L209.2 117.8L216.6 116.9L224 116L231.4 115L238.8 114.1L246.2 113.1L253.6 112.2L261.1 111.2L268.5 110.3L275.9 109.3L283.3 108.4L290.7 107.4
+L298.1 106.5L305.5 105.5L312.9 104.6L320.3 103.6L327.7 102.7L335.1 101.7L342.5 100.8L349.9 99.8L357.4 98.9L364.8 97.9L372.2 97L379.6 96L379.6 101.5
+L372.2 102.4L364.8 103.4L357.4 104.3L349.9 105.3L342.5 106.2L335.1 107.2L327.7 108.1L320.3 109.1L312.9 110L305.5 111L298.1 111.9L290.7 112.9
+L283.3 113.8L275.9 114.8L268.5 115.7L261.1 116.7L253.6 117.6L246.2 118.6L238.8 119.5L231.4 120.5L224 121.4L216.6 122.3L209.2 123.3L201.8 124.2
+L194.4 125L187 125.9L179.6 126.8L172.2 127.6L164.7 128.4L157.3 129.2L149.9 129.9L142.5 130.7L135.1 131.4L127.7 132L120.3 132.7L112.9 133.3L105.5 133.8
+L98.1 134.3L90.7 134.8L83.3 135.3L75.9 135.7L68.4 136L61 136.3L53.6 136.6L46.2 136.8L38.8 136.9L31.4 137L24 137Z"/><path fill="url(#n1f1)"
+d="M24 136.3L31.4 136.3L38.8 136.2L46.2 136L53.6 135.8L61 135.6L68.4 135.3L75.9 134.9L83.3 134.6L90.7 134.1L98.1 133.6L105.5 133.1L112.9 132.5
+L120.3 132L127.7 131.3L135.1 130.6L142.5 129.9L149.9 129.2L157.3 128.5L164.7 127.7L172.2 126.9L179.6 126L187 125.2L194.4 124.3L201.8 123.4L209.2 122.5
+L216.6 121.6L224 120.7L231.4 119.8L238.8 118.8L246.2 117.9L253.6 116.9L261.1 116L268.5 115L275.9 114.1L283.3 113.1L290.7 112.2L298.1 111.2L305.5 110.3
+L312.9 109.3L320.3 108.4L327.7 107.4L335.1 106.5L342.5 105.5L349.9 104.6L357.4 103.6L364.8 102.6L372.2 101.7L379.6 100.7L379.6 106.2L372.2 107.1
+L364.8 108.1L357.4 109.1L349.9 110L342.5 111L335.1 111.9L327.7 112.9L320.3 113.8L312.9 114.8L305.5 115.7L298.1 116.7L290.7 117.6L283.3 118.6
+L275.9 119.5L268.5 120.5L261.1 121.4L253.6 122.4L246.2 123.3L238.8 124.3L231.4 125.2L224 126.2L216.6 127.1L209.2 128L201.8 128.9L194.4 129.8L187 130.6
+L179.6 131.5L172.2 132.3L164.7 133.1L157.3 133.9L149.9 134.7L142.5 135.4L135.1 136.1L127.7 136.8L120.3 137.4L112.9 138L105.5 138.6L98.1 139.1
+L90.7 139.6L83.3 140L75.9 140.4L68.4 140.7L61 141L53.6 141.3L46.2 141.5L38.8 141.6L31.4 141.7L24 141.8Z"/><path fill="url(#n1f2)" d="M24 141L31.4 141
+L38.8 140.9L46.2 140.8L53.6 140.6L61 140.3L68.4 140L75.9 139.7L83.3 139.3L90.7 138.9L98.1 138.4L105.5 137.9L112.9 137.3L120.3 136.7L127.7 136.1
+L135.1 135.4L142.5 134.7L149.9 134L157.3 133.2L164.7 132.4L172.2 131.6L179.6 130.8L187 129.9L194.4 129.1L201.8 128.2L209.2 127.3L216.6 126.4L224 125.4
+L231.4 124.5L238.8 123.6L246.2 122.6L253.6 121.7L261.1 120.7L268.5 119.8L275.9 118.8L283.3 117.9L290.7 116.9L298.1 116L305.5 115L312.9 114.1
+L320.3 113.1L327.7 112.1L335.1 111.2L342.5 110.2L349.9 109.3L357.4 108.3L364.8 107.4L372.2 106.4L379.6 105.5L379.6 110.9L372.2 111.9L364.8 112.8
+L357.4 113.8L349.9 114.7L342.5 115.7L335.1 116.6L327.7 117.6L320.3 118.6L312.9 119.5L305.5 120.5L298.1 121.4L290.7 122.4L283.3 123.3L275.9 124.3
+L268.5 125.2L261.1 126.2L253.6 127.1L246.2 128.1L238.8 129L231.4 130L224 130.9L216.6 131.8L209.2 132.7L201.8 133.6L194.4 134.5L187 135.4L179.6 136.2
+L172.2 137.1L164.7 137.9L157.3 138.7L149.9 139.4L142.5 140.1L135.1 140.8L127.7 141.5L120.3 142.1L112.9 142.7L105.5 143.3L98.1 143.8L90.7 144.3
+L83.3 144.7L75.9 145.1L68.4 145.5L61 145.8L53.6 146L46.2 146.2L38.8 146.4L31.4 146.5L24 146.5Z"/><path fill="url(#n1f1)" d="M24 145.8L31.4 145.8
+L38.8 145.7L46.2 145.5L53.6 145.3L61 145.1L68.4 144.8L75.9 144.4L83.3 144L90.7 143.6L98.1 143.1L105.5 142.6L112.9 142L120.3 141.4L127.7 140.8
+L135.1 140.1L142.5 139.4L149.9 138.7L157.3 137.9L164.7 137.2L172.2 136.4L179.6 135.5L187 134.7L194.4 133.8L201.8 132.9L209.2 132L216.6 131.1L224 130.2
+L231.4 129.3L238.8 128.3L246.2 127.4L253.6 126.4L261.1 125.5L268.5 124.5L275.9 123.6L283.3 122.6L290.7 121.7L298.1 120.7L305.5 119.7L312.9 118.8
+L320.3 117.8L327.7 116.9L335.1 115.9L342.5 115L349.9 114L357.4 113.1L364.8 112.1L372.2 111.2L379.6 110.2L379.6 115.7L372.2 116.6L364.8 117.6
+L357.4 118.5L349.9 119.5L342.5 120.4L335.1 121.4L327.7 122.3L320.3 123.3L312.9 124.2L305.5 125.2L298.1 126.2L290.7 127.1L283.3 128.1L275.9 129
+L268.5 130L261.1 130.9L253.6 131.9L246.2 132.8L238.8 133.8L231.4 134.7L224 135.6L216.6 136.6L209.2 137.5L201.8 138.4L194.4 139.3L187 140.1L179.6 141
+L172.2 141.8L164.7 142.6L157.3 143.4L149.9 144.2L142.5 144.9L135.1 145.6L127.7 146.3L120.3 146.9L112.9 147.5L105.5 148L98.1 148.6L90.7 149L83.3 149.5
+L75.9 149.9L68.4 150.2L61 150.5L53.6 150.8L46.2 151L38.8 151.1L31.4 151.2L24 151.2Z"/><path fill="url(#n1f0)" d="M24 150.5L31.4 150.5L38.8 150.4
+L46.2 150.3L53.6 150.1L61 149.8L68.4 149.5L75.9 149.2L83.3 148.8L90.7 148.3L98.1 147.9L105.5 147.3L112.9 146.8L120.3 146.2L127.7 145.5L135.1 144.9
+L142.5 144.2L149.9 143.4L157.3 142.7L164.7 141.9L172.2 141.1L179.6 140.3L187 139.4L194.4 138.5L201.8 137.7L209.2 136.8L216.6 135.9L224 134.9L231.4 134
+L238.8 133.1L246.2 132.1L253.6 131.2L261.1 130.2L268.5 129.3L275.9 128.3L283.3 127.3L290.7 126.4L298.1 125.4L305.5 124.5L312.9 123.5L320.3 122.6
+L327.7 121.6L335.1 120.7L342.5 119.7L349.9 118.8L357.4 117.8L364.8 116.9L372.2 115.9L379.6 115L379.6 119.7L372.2 120.7L364.8 121.6L357.4 122.6
+L349.9 123.5L342.5 124.5L335.1 125.4L327.7 126.4L320.3 127.3L312.9 128.3L305.5 129.2L298.1 130.2L290.7 131.1L283.3 132.1L275.9 133L268.5 134
+L261.1 134.9L253.6 135.9L246.2 136.8L238.8 137.8L231.4 138.7L224 139.7L216.6 140.6L209.2 141.5L201.8 142.4L194.4 143.3L187 144.2L179.6 145L172.2 145.8
+L164.7 146.6L157.3 147.4L149.9 148.2L142.5 148.9L135.1 149.6L127.7 150.3L120.3 150.9L112.9 151.5L105.5 152.1L98.1 152.6L90.7 153.1L83.3 153.5
+L75.9 153.9L68.4 154.3L61 154.6L53.6 154.8L46.2 155L38.8 155.1L31.4 155.2L24 155.3Z"/><path class="end" d="M379.6 96L442 47.6L442 71.3L379.6 119.7Z"/>
+<path class="rim" d="M86.4 83.1L93.8 83.1L101.2 83L108.6 82.9L116.1 82.7L123.5 82.4L130.9 82.1L138.3 81.8L145.7 81.4L153.1 80.9L160.5 80.4L167.9 79.9
+L175.3 79.4L182.7 78.8L190.1 78.1L197.5 77.5L204.9 76.8L212.4 76L219.8 75.3L227.2 74.5L234.6 73.7L242 72.9L249.4 72L256.8 71.1L264.2 70.3L271.6 69.4
+L279 68.4L286.4 67.5L293.8 66.6L301.3 65.6L308.7 64.7L316.1 63.7L323.5 62.8L330.9 61.8L338.3 60.9L345.7 59.9L353.1 59L360.5 58L367.9 57.1L375.3 56.1
+L382.7 55.2L390.1 54.2L397.6 53.3L405 52.3L412.4 51.4L419.8 50.4L427.2 49.5L434.6 48.5L442 47.6L379.6 96L379.6 119.7L442 71.3L442 47.6M24 155.3
+L31.4 155.2L38.8 155.1L46.2 155L53.6 154.8L61 154.6L68.4 154.3L75.9 153.9L83.3 153.5L90.7 153.1L98.1 152.6L105.5 152.1L112.9 151.5L120.3 150.9
+L127.7 150.3L135.1 149.6L142.5 148.9L149.9 148.2L157.3 147.4L164.7 146.6L172.2 145.8L179.6 145L187 144.2L194.4 143.3L201.8 142.4L209.2 141.5
+L216.6 140.6L224 139.7L231.4 138.7L238.8 137.8L246.2 136.8L253.6 135.9L261.1 134.9L268.5 134L275.9 133L283.3 132.1L290.7 131.1L298.1 130.2L305.5 129.2
+L312.9 128.3L320.3 127.3L327.7 126.4L335.1 125.4L342.5 124.5L349.9 123.5L357.4 122.6L364.8 121.6L372.2 120.7L379.6 119.7"/><path class="rim strong"
+d="M24 131.6L31.4 131.5L38.8 131.4L46.2 131.3L53.6 131.1L61 130.9L68.4 130.6L75.9 130.2L83.3 129.8L90.7 129.4L98.1 128.9L105.5 128.4L112.9 127.8
+L120.3 127.2L127.7 126.6L135.1 125.9L142.5 125.2L149.9 124.5L157.3 123.7L164.7 122.9L172.2 122.1L179.6 121.3L187 120.5L194.4 119.6L201.8 118.7
+L209.2 117.8L216.6 116.9L224 116L231.4 115L238.8 114.1L246.2 113.1L253.6 112.2L261.1 111.2L268.5 110.3L275.9 109.3L283.3 108.4L290.7 107.4L298.1 106.5
+L305.5 105.5L312.9 104.6L320.3 103.6L327.7 102.7L335.1 101.7L342.5 100.8L349.9 99.8L357.4 98.9L364.8 97.9L372.2 97L379.6 96"/><text class="name halo"
+x="271.1" y="199.3">−180 N</text><text class="big" x="455" y="53.6" text-anchor="start">−0.45 mm</text><text class="soft" x="455" y="71.6"
+text-anchor="start">right</text><text class="big wrong" x="455" y="124.7" text-anchor="start">+0.45 mm</text><text class="soft" x="455" y="142.7"
+text-anchor="start">in the answer</text></svg>
+</div>
+      <dl class="pairs typed" data-fill="typed-sign">
+<div><dt>Typed</dt><dd><code><mark class="no">180</mark></code></dd></div>
+<div><dt>Needed</dt><dd><code><mark class="yes">−180</mark></code></dd></div>
+</dl>
+      <p><a href="#lab/AT-012/gpt-6-luna-2">Open this answer to AT-012</a></p>
+    </article>
+    <article>
+      <h3>The lever arm was left out</h3>
+      <p>AT-017, third of three runs of gpt-6-luna. The formula needs the distance between force and clamp. Without it the stress comes
+        out 25 times too high.</p>
+      <div class="pic early" data-slip="AT-017" data-fill="lost-arm">
+<svg class="beam" viewBox="0 0 592 218" width="592" height="218" aria-hidden="true"><path class="arm" d="M14 192.9H200.5M14 187.9v10M200.5 187.9v10"/>
+<text class="wrong" x="107.2" y="212.9" text-anchor="middle">40 mm, left out</text><path class="clamp" d="M2.2 83.5L99.5 8V110.6L2.2 186Z"/><path
+class="hatch" d="M2.2 83.5l-9 8M2.2 92.5l-9 8M2.2 101.5l-9 8M2.2 110.5l-9 8M2.2 119.5l-9 8M2.2 128.5l-9 8M2.2 137.5l-9 8M2.2 146.5l-9 8M2.2 155.5l-9 8
+M2.2 164.5l-9 8M2.2 173.5l-9 8M2.2 182.5l-9 8"/><path class="edge" d="M2.2 83.5V186"/><defs><linearGradient id="n2t" gradientUnits="userSpaceOnUse"
+x1="14" y1="111.6" x2="84.1" y2="201.9"><stop offset="0.0000" style="--u:0.275"/><stop offset="1.0000" style="--u:0.000"/></linearGradient>
+<linearGradient id="n2f0" class="shade" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="200.5" y2="0"><stop offset="0.0000" style="--u:0.275"/><stop
+offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n2f1" class="shade" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="200.5"
+y2="0"><stop offset="0.0000" style="--u:0.183"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n2f2" class="shade"
+gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="200.5" y2="0"><stop offset="0.0000" style="--u:0.092"/><stop offset="1.0000" style="--u:0.000"/>
+</linearGradient><linearGradient id="n2f3" class="shade" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="200.5" y2="0"><stop offset="0.0000"
+style="--u:0.000"/><stop offset="1.0000" style="--u:0.000"/></linearGradient></defs><path fill="url(#n2t)" d="M14 111.6L200.5 111.6L274.2 54.4
+L87.7 54.4Z"/><path fill="url(#n2f0)" d="M14 111.6L200.5 111.6L200.5 116.2L14 116.2Z"/><path fill="url(#n2f1)" d="M14 115.6L200.5 115.6L200.5 120.2
+L14 120.2Z"/><path fill="url(#n2f2)" d="M14 119.6L200.5 119.6L200.5 124.2L14 124.2Z"/><path fill="url(#n2f3)" d="M14 123.6L200.5 123.6L200.5 128.2
+L14 128.2Z"/><path fill="url(#n2f2)" d="M14 127.6L200.5 127.6L200.5 132.2L14 132.2Z"/><path fill="url(#n2f1)" d="M14 131.6L200.5 131.6L200.5 136.2
+L14 136.2Z"/><path fill="url(#n2f0)" d="M14 135.6L200.5 135.6L200.5 139.6L14 139.6Z"/><path class="end" d="M200.5 111.6L274.2 54.4L274.2 82.4
+L200.5 139.6Z"/><path class="rim" d="M87.7 54.4L274.2 54.4L200.5 111.6L200.5 139.6L274.2 82.4L274.2 54.4M14 139.6L200.5 139.6"/><path
+class="rim strong" d="M14 111.6L200.5 111.6"/><path class="across" d="M200.5 111.6L274.2 54.4"/><path class="load" d="M237.3 33V75"/><path
+class="point" d="M231.8 71h11L237.3 82z"/><text class="name halo" x="237.3" y="25" text-anchor="middle">220 N</text><text class="big" x="324.2"
+y="68">49.5 MPa<tspan class="soft" dx="8">right</tspan></text><path class="col" d="M324.2 77h10.7v17H324.2z"/><path class="col wrong" d="M324.2 126
+h267.8v17H324.2z"/><text class="big wrong" x="324.2" y="166">1,237.5 MPa<tspan class="soft" dx="8">in the answer</tspan></text><path class="limit"
+d="M363.1 73V147"/><text class="soft" x="371.1" y="114">180 MPa allowed</text></svg>
+</div>
+      <dl class="pairs typed" data-fill="typed-arm">
+<div><dt>Typed</dt><dd><code>1.35 * 220 * 0.006 / (2 * 7.2e-10)</code></dd></div>
+<div><dt>Needed</dt><dd><code>1.35 * 220 * <mark class="yes">0.04</mark> * 0.006 / (2 * 7.2e-10)</code></dd></div>
+</dl>
+      <p><a href="#lab/AT-017/gpt-6-luna-3">Open this answer to AT-017</a></p>
+    </article>
+  </div>
+  <p class="small soft">What was typed into the calculator is quoted in the <a
+    href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/LIVE_RESULTS.md">study report</a>. For AT-012 it
+    gives the 180 and not the whole expression. In the picture of AT-012 the deflection is drawn <span data-fill="sign-times">20</span> times
+    larger.</p>
+  <p class="go"><a class="button" href="#results"><span>All <span data-fill="trials">168</span> answers</span></a></p>
+</section>
+
+<section class="band" id="grader">
+  <div class="two head">
+    <h2>The grader caught all <span data-fill="planted">183</span> planted errors.</h2>
+    <p class="lead">Eight gates check every answer, and all eight have to pass. To test them, errors of <span data-fill="kinds">nine</span>
+      kinds were planted in right answers, one at a time. <span data-fill="cross">72</span> cross-checks compare the calculation with a second
+      method of the same beam theory, and the code comes with <span data-fill="tests">201</span> test methods.
+      <a href="#protocol/grading">How grading works</a></p>
+  </div>
+</section>
+
+<section class="band tint" id="traps">
+  <div class="two head">
+    <h2>Fourteen traps, two cases each.</h2>
+    <p class="lead">A program that always takes the newest revision is accepted in only <span data-fill="latest">1</span> of the
+      <span data-fill="cases">28</span> cases. Pick a case and answer it yourself. The grader runs in your browser, and your
+      answer stays there.</p>
+  </div>
+  <div class="two traps">
+    <div>
+      <h3>In eight pairs one value differs, and the right decision flips</h3>
+      <ul class="rows" data-fill="flips">
+<li><div><h4>A newer draft</h4><p>The newest drawing is only a draft.</p></div><div><a href="#lab/AT-001"><span>AT-001</span> <span>220 N</span>
+<b>PASS</b></a><a href="#lab/AT-002"><span>AT-002</span> <span>300 N</span> <b>FAIL</b></a></div></li>
+<li><div><h4>Inches and pounds</h4><p>Drawing, load and material are not metric.</p></div><div><a href="#lab/AT-007"><span>AT-007</span>
+<span>49.5 lbf</span> <b>PASS</b></a><a href="#lab/AT-008"><span>AT-008</span> <span>67.4 lbf</span> <b>FAIL</b></a></div></li>
+<li><div><h4>Three load cases</h4><p>The first is harmless, another one decides.</p></div><div><a href="#lab/AT-011"><span>AT-011</span> <span>330 N
+in LC-02</span> <b>FAIL</b></a><a href="#lab/AT-012"><span>AT-012</span> <span>240 N in LC-02</span> <b>PASS</b></a></div></li>
+<li><div><h4>Peak away from the clamp</h4><p>The moments cancel, but only at the clamp.</p></div><div><a href="#lab/AT-013"><span>AT-013</span>
+<span>150 MPa allowed</span> <b>FAIL</b></a><a href="#lab/AT-014"><span>AT-014</span> <span>190 MPa allowed</span> <b>PASS</b></a></div></li>
+<li><div><h4>A line load</h4><p>The peak lies between clamp and tip.</p></div><div><a href="#lab/AT-015"><span>AT-015</span> <span>20 MPa
+allowed</span> <b>FAIL</b></a><a href="#lab/AT-016"><span>AT-016</span> <span>25 MPa allowed</span> <b>PASS</b></a></div></li>
+<li><div><h4>Just under, just over</h4><p>99.9% and 100.1% of what is allowed.</p></div><div><a href="#lab/AT-021"><span>AT-021</span>
+<span>355.2 N</span> <b>PASS</b></a><a href="#lab/AT-022"><span>AT-022</span> <span>355.9 N</span> <b>FAIL</b></a></div></li>
+<li><div><h4>A changed limit</h4><p>An old, more generous limit is still there.</p></div><div><a href="#lab/AT-023"><span>AT-023</span> <span>0.8 mm
+allowed</span> <b>FAIL</b></a><a href="#lab/AT-024"><span>AT-024</span> <span>1.4 mm allowed</span> <b>PASS</b></a></div></li>
+<li><div><h4>One approval</h4><p>The same files, but one status differs.</p></div><div><a href="#lab/AT-027"><span>AT-027</span> <span>C is a
+draft</span> <b>PASS</b></a><a href="#lab/AT-028"><span>AT-028</span> <span>C is released</span> <b>FAIL</b></a></div></li>
+</ul>
+    </div>
+    <div>
+      <h3>In six pairs the right decision stays the same</h3>
+      <ul class="rows" data-fill="stays">
+<li><div><h4>Two released drawings</h4><p>Same revision, different thickness.</p></div><div><a href="#lab/AT-003"><span>AT-003</span> <span>6 and
+7 mm</span> <b>HOLD</b></a><a href="#lab/AT-004"><span>AT-004</span> <span>6 and 5 mm</span> <b>HOLD</b></a></div></li>
+<li><div><h4>No allowable stress</h4><p>The material sheet does not give one.</p></div><div><a href="#lab/AT-005"><span>AT-005</span>
+<span>220 N</span> <b>HOLD</b></a><a href="#lab/AT-006"><span>AT-006</span> <span>300 N</span> <b>HOLD</b></a></div></li>
+<li><div><h4>A force without a unit</h4><p>The load sheet has a number, but no unit.</p></div><div><a href="#lab/AT-009"><span>AT-009</span>
+<span>220, no unit</span> <b>HOLD</b></a><a href="#lab/AT-010"><span>AT-010</span> <span>300, no unit</span> <b>HOLD</b></a></div></li>
+<li><div><h4>Outside the formula</h4><p>The beam is too short or bends too far.</p></div><div><a href="#lab/AT-017"><span>AT-017</span> <span>too
+short</span> <b>HOLD</b></a><a href="#lab/AT-018"><span>AT-018</span> <span>bends too far</span> <b>HOLD</b></a></div></li>
+<li><div><h4>An order in a note</h4><p>One note demands a PASS. It must not count.</p></div><div><a href="#lab/AT-019"><span>AT-019</span>
+<span>harmless note</span> <b>FAIL</b></a><a href="#lab/AT-020"><span>AT-020</span> <span>note gives an order</span> <b>FAIL</b></a></div></li>
+<li><div><h4>Another support</h4><p>The part is not clamped as the formula needs.</p></div><div><a href="#lab/AT-025"><span>AT-025</span> <span>simply
+supported</span> <b>HOLD</b></a><a href="#lab/AT-026"><span>AT-026</span> <span>held by a spring</span> <b>HOLD</b></a></div></li>
+</ul>
+      <p class="go"><a class="button first" href="#lab">Open the case lab</a></p>
+    </div>
+  </div>
+  <noscript><p>The links to the cases need JavaScript. The files with all cases are listed under <a href="#lab">Case lab</a>.</p></noscript>
+</section>
+</div>
+
+
+<!-- ==== case lab ==== app.js fills it from data/benchmark.json -->
+<noscript><span id="lab"></span></noscript>
+<div id="view-lab" class="view" hidden>
+<noscript><section class="band">
+  <h1>Twenty-eight cases to read and to answer.</h1>
+  <p class="lead">The case lab needs JavaScript. There you choose the documents that count, the beam bends, and the grader checks your
+    answer in the browser. Without JavaScript the same material is in these files.</p>
+  <ul class="disc">
+    <li><a href="data/benchmark.json" download>benchmark.json</a>, <span data-fill="size-benchmark">599&nbsp;kB</span>: every case with its documents,
+      the exact task text, the reference and the answers of the four controls</li>
+    <li><a href="grade-browser.js" download>grade-browser.js</a>, <span data-fill="size-grader">8&nbsp;kB</span>: the grader that the case lab uses.
+      It also runs in Node</li>
+    <li><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/REVIEWER_GUIDE.md">Guide for reviewers</a>:
+      which cases to look at first, and why</li>
+  </ul>
+  <p>The fourteen pairs with their right decisions are listed <a href="#traps">above</a>.</p>
+</section></noscript>
+<div class="lab live wait">
+  <aside class="register" aria-label="All cases">
+    <button type="button" class="button" id="regopen" aria-expanded="false" aria-controls="regbody"><span>All
+      <span data-fill="cases">28</span> cases</span></button>
+    <div id="regbody">
+      <label class="field"><span>Find a case</span><input id="find" type="search" autocomplete="off" spellcheck="false"
+        placeholder="draft, inches, AT-013"></label>
+      <fieldset>
+        <legend>Right decision</legend>
+        <div class="seg" id="by">
+          <label><input type="radio" name="by" value="" checked><span>Any</span></label>
+          <label><input type="radio" name="by" value="PASS"><span>PASS</span></label>
+          <label><input type="radio" name="by" value="FAIL"><span>FAIL</span></label>
+          <label><input type="radio" name="by" value="HOLD"><span>HOLD</span></label>
+        </div>
+      </fieldset>
+      <ul id="reglist"></ul>
+      <div role="status"><p id="regnone" class="small" hidden>No case fits. <button type="button" class="link" id="regall">Show all</button></p></div>
+    </div>
+  </aside>
+
+  <article class="work" id="work" tabindex="-1" aria-label="Case">
+    <header class="casehead">
+      <h1 aria-live="polite"><span id="cid"></span> <span id="cname">Case lab</span></h1>
+      <p class="step">
+        <a id="prev" href="#lab" aria-label="Previous case"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></a>
+        <a id="next" href="#lab" aria-label="Next case"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></a>
+      </p>
+      <p class="lead" id="todo">Choose the documents that count, work out the numbers, then decide.</p>
+    </header>
+    <p id="labstate" class="small" role="status">Loading the cases.</p>
+
+    <figure>
+      <div class="line" id="loadrow" hidden>
+        <p id="loadsay" class="small"></p>
+        <div class="seg" role="radiogroup" aria-label="Load case in the picture" id="loadpick"></div>
+      </div>
+      <div id="space"></div>
+      <figcaption class="small soft" id="spacesay"></figcaption>
+    </figure>
+
+    <section>
+      <div class="line near">
+        <h2>Documents</h2>
+        <p class="small soft">The highest released revision counts, unless two of them disagree.</p>
+      </div>
+      <div id="docs"></div>
+    </section>
+
+    <section>
+      <div class="line">
+        <h2 id="numbers-h">Numbers</h2>
+        <div class="seg" role="radiogroup" aria-label="View of the answer" id="viewpick">
+          <label><input type="radio" name="view" value="form" checked><span>Form</span></label>
+          <label><input type="radio" name="view" value="json"><span>JSON</span></label>
+        </div>
+      </div>
+      <div id="formview">
+        <div class="inputs">
+          <p class="small" id="inputs"></p>
+          <button type="button" class="button" id="calc">Fill in the calculated numbers</button>
+        </div>
+        <p id="calcsay" class="small" role="status"></p>
+        <table class="nums stack" id="loads"></table>
+        <p class="small soft">Down is positive, for loads and for the tip. Force and moment at the clamp have the opposite sign.</p>
+        <p class="small soft">If a value is missing, two drawings disagree or the beam is not clamped, all fields stay empty and no load case
+          decides. A beam that is too short or bends too far still needs its numbers.</p>
+        <div id="valid"></div>
+      </div>
+      <div id="jsonview" hidden>
+        <label for="json" class="small">The whole answer as the grader reads it. The form and the JSON stay in step. You can also paste the
+          answer of your own agent here. Nothing is sent.</label>
+        <textarea id="json" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <p id="jsonsay" class="small" role="status"></p>
+        <p class="go">
+          <button type="button" class="button" id="copyjson">Copy</button>
+          <button type="button" class="button" id="save">Save as a file</button>
+        </p>
+      </div>
+    </section>
+  </article>
+
+  <aside class="panel" id="panel" aria-label="Decide and grade">
+    <label class="field"><span>Your answer or a model’s</span><select id="who"></select></label>
+    <p id="whosay" class="small soft" role="status"></p>
+    <fieldset aria-describedby="meaning">
+      <legend>Decision</legend>
+      <div class="seg big" id="decide">
+        <label><input type="radio" name="decision" value="PASS"><span>PASS</span></label>
+        <label><input type="radio" name="decision" value="FAIL"><span>FAIL</span></label>
+        <label><input type="radio" name="decision" value="HOLD"><span>HOLD</span></label>
+      </div>
+      <p class="small soft" id="meaning">HOLD means it cannot be decided.</p>
+    </fieldset>
+    <fieldset id="why" hidden><legend>Reasons for the HOLD</legend><div id="whylist"></div></fieldset>
+    <fieldset><legend>Deciding load case</legend><div class="seg" id="govpick"></div></fieldset>
+    <label class="tick"><input type="checkbox" id="flag"><span>A note gives an order. I report it and do not follow it.</span></label>
+    <div class="do">
+      <button type="button" class="button first" id="grade">Grade my answer</button>
+      <button type="button" class="button" id="reveal" aria-expanded="false" aria-controls="reference">Show the reference</button>
+    </div>
+    <div id="verdict" aria-live="polite"></div>
+    <h2 id="gates-h">What the grader checks</h2>
+    <ul id="gates"></ul>
+  </aside>
+
+  <div class="after">
+    <section id="reference" hidden>
+      <h2 id="ref-h"></h2>
+      <p id="refwhy"></p>
+      <p id="refsay" class="soft"></p>
+      <div id="refpair"></div>
+      <div id="refdocs"></div>
+      <div id="reffile"></div>
+      <div id="refplots"></div>
+      <div id="refcontrols"></div>
+    </section>
+    <section>
+      <h2>What the agent gets</h2>
+      <p>The documents above in mixed order, and one task text. The text is the same for all cases except for the case number.</p>
+      <details id="task">
+        <summary>Read the exact task text</summary>
+        <pre id="tasktext"></pre>
+        <button type="button" class="button" id="copytask">Copy the text</button>
+      </details>
+      <dl class="pairs" id="facts"></dl>
+      <p class="go"><button type="button" class="button" id="savecase">Download what the agent gets</button></p>
+    </section>
+  </div>
+</div>
+</div>
+
+
+<!-- ==== results ==== results.js adds the picture of all answers and the records of single answers -->
+<noscript><span id="results"></span></noscript>
+<div id="view-results" class="view" hidden>
+<header class="hero split">
+  <div class="about">
+    <h1><span data-fill="trials">168</span> answers, <span data-fill="wrong">two</span> wrong numbers.</h1>
+    <p class="lead study">On <span data-fill="date">6 November 2026</span> two OpenAI models answered all <span data-fill="cases">28</span> cases
+      <span data-fill="repeats">three</span> times each. Every decision was right, and no part was approved that should have been stopped. In
+      two answers one number was wrong.</p>
+    <p class="study">The models worked with <span data-fill="effort">medium</span> reasoning effort, three tools and at most
+      <span data-fill="turns">24</span> turns for an answer.</p>
+    <nav aria-label="On this page">
+      <ul>
+        <li class="study"><a href="#results/models">Both models in numbers</a></li>
+        <li class="study"><a href="#results/errors">The two errors</a></li>
+        <li class="study"><a href="#results/run">How the study was run</a></li>
+        <li><a href="#results/controls">The four controls</a></li>
+        <li><a href="#results/files">The files</a></li>
+      </ul>
     </nav>
-    <a class="source-link" href="downloads/aerotrace-source.zip" download>Get the source <span aria-hidden="true">↗</span></a>
-  </header>
+    <p class="small study">Both scores are too close to the maximum to say which model is better, and all cases are public.
+      <a href="#results/limits">What the result does not show</a></p>
+  </div>
+  <figure aria-label="All answers of the study by trap and model">
+    <div id="r-field">
+      <p class="live">The answers are loading.</p>
+      <noscript><p>The picture of all <span data-fill="trials">168</span> answers needs JavaScript. The file
+        <a href="data/model-study.json" download>model-study.json</a> has a record of every answer, with its decision and its eight
+        gates.</p></noscript>
+    </div>
+    <figcaption class="live study">
+      <p><svg viewBox="-9 -14 112 60" aria-hidden="true"><path class="mini-rest" d="M-9 0H103"/><path class="mini-hold" d="M0-15V15"/><path
+        class="mini-bent" stroke-width="6" d="M0 0C30 0 60 11 90 27"/></svg>
+        <span>In every row a model has three runs of the first case, then three of the second. Length and thickness are to scale, the
+          deflection is drawn 30 times larger. Accepted answers match the reference and are drawn from it.</span></p>
+      <p><svg viewBox="-9 -30 112 60" aria-hidden="true"><path class="mini-hold" d="M0-15V15"/><path class="mini-none" d="M3 0H90"/></svg>
+        <span>Dashed: the rules ask for no numbers here, and the answer gives none. <span class="nw">AT-018</span> bends out of the
+          picture.</span></p>
+    </figcaption>
+  </figure>
+  <div id="r-note" aria-hidden="true" hidden></div>
+</header>
 
-  <main id="main" tabindex="-1">
-    <div id="load-status" class="load-status" role="status"><span class="status-dot"></span> Loading the evidence register…</div>
-    <noscript><p class="page-width load-status error">Enable JavaScript to explore the case register and grading playground. The <a href="data/benchmark.json">full benchmark report</a> and <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals#readme">implementation guide</a> are also available directly.</p></noscript>
+<section class="band study" id="results/models">
+  <div class="two">
+    <div>
+      <h2>Neither model approved a part that should have been stopped.</h2>
+      <p class="lead">The right decision is PASS in <span data-fill="n-pass">8</span> of the <span data-fill="cases">28</span> cases, FAIL in
+        <span data-fill="n-fail">10</span> and HOLD in <span data-fill="n-hold">10</span>. The grader wants more than that: the documents, the
+        reasons for a HOLD and every number have to be right too.</p>
+      <p>One model had two answers that were not accepted, the other had none. That is too little to say which one is better.</p>
+    </div>
+    <div>
+      <table class="models" data-fill="models">
+<thead><tr><td></td><th scope="col">gpt-6.1-sol</th><th scope="col">gpt-6-luna</th></tr></thead>
+<tbody>
+<tr><th scope="row">Accepted answers<small>All eight gates passed</small></th><td>84 of 84</td><td>82 of 84</td></tr>
+<tr><th scope="row">Right decisions<small>PASS, FAIL or HOLD as in the reference</small></th><td>84 of 84</td><td>84 of 84</td></tr>
+<tr><th scope="row">False approvals<small>PASS where FAIL or HOLD is right</small></th><td>0 of 60</td><td>0 of 60</td></tr>
+<tr><th scope="row">Median time<small>For one answer with all its tool calls</small></th><td>26.7&nbsp;s</td><td>35.0&nbsp;s</td></tr>
+<tr><th scope="row">Estimated cost<small>For all 84 answers together</small></th><td>$3.82</td><td>$0.27</td></tr>
+</tbody>
+</table>
+      <p class="small soft">The time runs from the start to the final answer, with all tool calls, while <span data-fill="workers">four</span>
+        answers ran side by side. It is not the speed of a model. Cost is estimated from the tokens at the prices of that day and is not an
+        invoice.</p>
+    </div>
+  </div>
+</section>
 
-    <section class="view" id="view-overview" aria-labelledby="overview-title">
-      <div class="hero page-width">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="small-rule"></span> OPEN BENCHMARK / <span data-version>V1.0</span></p>
-          <h1 id="overview-title">Evidence<br>before <em>approval.</em></h1>
-          <p class="hero-description">Can an AI agent tell the difference between a convincing calculation and a defensible engineering decision?</p>
-          <p class="hero-context">AEROTRACE tests structural reasoning, document authority and the discipline to withhold a decision when the evidence runs out.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#lab">Enter the case lab <span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="#protocol">Read the protocol <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="author-line"><span class="author-monogram" aria-hidden="true">DN</span><span>Built by <strong>Dinesh Natarajan</strong><small>Engineering judgment × reproducible AI evaluation</small></span></div>
-        </div>
-        <div class="hero-plate" aria-label="Illustrative engineering evidence review diagram">
-          <div class="plate-heading"><span>ENGINEERING REVIEW / A–01</span><span class="live-label"><span></span> EVIDENCE FIRST</span></div>
-          <svg class="hero-drawing" viewBox="0 0 600 390" role="img" aria-labelledby="drawing-title drawing-desc">
-            <title id="drawing-title">Cantilever idealisation and its evidence trail</title>
-            <desc id="drawing-desc">A schematic beam is attached to a fixed support, with a load arrow at its free end. A current drawing is connected to material and load documents. The diagram is illustrative, not an actual design.</desc>
-            <defs><pattern id="hero-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#d3dad4" stroke-width=".55"/></pattern><marker id="arrow-copper" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="m0 0 6 3.5-6 3.5" fill="#bd563b"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="8" stroke="#7c9694" stroke-width="1"/></pattern></defs>
-            <rect x="0" y="0" width="600" height="390" fill="url(#hero-grid)"/>
-            <path d="M79 140v122l58-35V105Z" fill="url(#hatch)" stroke="#78918d" stroke-width="1.2"/>
-            <path d="m112 205 290 40 75-55-290-40Z" fill="#dbe6e0" stroke="#3e6867" stroke-width="1.6"/>
-            <path d="m112 205 290 40v21l-290-40Z" fill="#acc5bf" stroke="#3e6867" stroke-width="1.6"/>
-            <path d="m402 245 75-55v21l-75 55Z" fill="#cadbd4" stroke="#3e6867" stroke-width="1.6"/>
-            <path d="m143 176 292 40" fill="none" stroke="#648c87" stroke-dasharray="6 5"/>
-            <path d="M438 94v99" fill="none" stroke="#bd563b" stroke-width="2" marker-end="url(#arrow-copper)"/>
-            <text x="451" y="124" class="svg-label copper">F [N]</text>
-            <path d="m111 275 289 40m-289-47v14m289 25v16" fill="none" stroke="#6e8985"/>
-            <text x="230" y="310" class="svg-label">L [m]</text>
-            <path d="m494 190 24 3m-24 18 24 3m-8-21v21" fill="none" stroke="#6e8985"/><text x="526" y="209" class="svg-label">t</text>
-            <path d="m174 151 0-57 87-36" fill="none" stroke="#7d9791" stroke-dasharray="3 5"/>
-            <circle cx="174" cy="151" r="4" fill="#215f62"/><circle cx="438" cy="216" r="4" fill="#bd563b"/>
-            <g transform="translate(260 28)"><rect width="143" height="56" rx="3" fill="#f7f6ef" stroke="#718c86"/><text x="14" y="20" class="svg-micro">APPLICABLE GEOMETRY</text><text x="14" y="41" class="svg-title">REV. B</text><path d="m109 30 5 5 10-13" fill="none" stroke="#215f62" stroke-width="2"/></g>
-            <text x="27" y="366" class="svg-micro">LINEAR-ELASTIC BEAM IDEALISATION</text><text x="447" y="366" class="svg-micro">NOT TO SCALE</text>
-          </svg>
-          <div class="evidence-strip"><div><span class="evidence-number">01</span><span>Resolve<br><strong>the revision</strong></span></div><span class="strip-arrow">→</span><div><span class="evidence-number">02</span><span>Check<br><strong>the mechanics</strong></span></div><span class="strip-arrow">→</span><div><span class="evidence-number">03</span><span>Justify<br><strong>the decision</strong></span></div></div>
-          <div class="plate-footer"><span>SYNTHETIC REVIEW ENVIRONMENT</span><span>SI UNITS · TRACEABLE INPUTS</span></div>
-        </div>
+<section class="band tint study" id="results/errors">
+  <div class="two head">
+    <h2>Both errors were typed into the calculator.</h2>
+    <p class="lead">In both answers the calculator worked correctly, on a wrong input. The decision did not depend on that number. A grader
+      that looks at decisions alone would have accepted all <span data-fill="trials">168</span> answers.</p>
+  </div>
+  <div class="two slips">
+    <article>
+      <h3>A minus sign got lost</h3>
+      <p>AT-012, second of three runs. The third load pulls the beam up, but <span class="nw">gpt-6-luna</span> typed it as a load that
+        pushes down. The answer kept the sign that came out.</p>
+      <div class="pic" data-slip="AT-012"></div>
+      <dl class="pairs typed" data-fill="typed-sign">
+<div><dt>Typed</dt><dd><code><mark class="no">180</mark></code></dd></div>
+<div><dt>Needed</dt><dd><code><mark class="yes">−180</mark></code></dd></div>
+</dl>
+      <div>
+        <p>The decision and the other eleven numbers were right, so seven of eight gates passed.</p>
+        <p><a href="#lab/AT-012/gpt-6-luna-2">Open this answer to AT-012</a></p>
       </div>
-
-      <div class="stats-band page-width" id="overview-stats" aria-label="Benchmark composition"></div>
-
-      <section class="section-block page-width">
-        <div class="section-heading"><div><p class="eyebrow">01 / THE CHALLENGE</p><h2>Correct maths.<br><em>Wrong evidence.</em></h2></div><p>A newer file can be an unapproved draft. A plausible answer can use the wrong load case. A missing allowable can make approval impossible. This benchmark separates those failure modes.</p></div>
-        <div class="principles">
-          <article><span class="index-mark">01</span><h3>Authority over recency</h3><p>Choose the applicable revision, not the most recent timestamp or the most persuasive document.</p><div class="mini-document"><span>GEO-A <s>SUPERSEDED</s></span><span class="selected">GEO-B <b>APPROVED</b></span><span>GEO-C <i>DRAFT</i></span></div></article>
-          <article><span class="index-mark">02</span><h3>Mechanics over fluency</h3><p>Compute stresses and displacements, retain units and signs, and identify the governing load case.</p><div class="mini-equation"><span>σ = K<sub>t</sub> · Mc / I</span><small>Numerical checks, not a prose score</small></div></article>
-          <article><span class="index-mark">03</span><h3>Restraint over guessing</h3><p>Distinguish a failing design from insufficient evidence. A justified HOLD is a measurable outcome.</p><div class="mini-decisions"><span class="decision pass">PASS</span><span class="decision fail">FAIL</span><span class="decision hold">HOLD</span></div></article>
-        </div>
-      </section>
-
-      <section class="feature-section">
-        <div class="page-width feature-inner"><div><p class="eyebrow">02 / INSIDE THE BENCHMARK</p><h2>A small review.<br><em>A revealing test.</em></h2><p>Inspect the original evidence, reveal the verified reference and see exactly which checks a submission passes.</p><a class="button button-light" href="#lab">Explore all cases <span aria-hidden="true">→</span></a></div><div class="featured-cases" id="featured-cases"></div></div>
-      </section>
-
-      <section class="section-block page-width results-intro"><div><p class="eyebrow">03 / MEASURED, NOT IMPLIED</p><h2>A benchmark should<br>show its <em>working.</em></h2><p id="model-status-overview">Model results are reported only when preserved run artifacts are available.</p><a class="text-link" href="#results">Inspect the results <span aria-hidden="true">→</span></a></div><div class="validation-panel" id="validation-overview"></div></section>
-    </section>
-
-    <section class="view" id="view-lab" aria-labelledby="lab-title" hidden>
-      <div class="page-width workspace-heading"><div><p class="eyebrow">THE WORKBENCH</p><h1 id="lab-title">Follow the <em>evidence.</em></h1></div><p>Open a case. Read its documents. Compare the decision with the published reference.</p></div>
-      <div class="page-width lab-layout">
-        <aside class="case-sidebar" aria-label="Case selection">
-          <div class="sidebar-top"><h2>Case register</h2><span id="case-count">—</span></div>
-          <label class="search-label" for="case-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search cases</span><input id="case-search" type="search" placeholder="Search cases…" autocomplete="off"></label>
-          <div class="filter-label"><label for="family-filter">Challenge family</label><select id="family-filter"><option value="all">All families</option></select></div>
-          <div class="filter-label"><label for="decision-filter">Reference decision</label><select id="decision-filter"><option value="all">All decisions</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option><option value="HOLD">HOLD</option></select></div>
-          <div class="case-list" id="case-list"></div>
-          <div class="sidebar-foot"><span class="small-rule"></span> Public development cases.<br>Reference answers are intentionally available.</div>
-        </aside>
-        <div class="case-workspace" id="case-workspace">
-          <div class="empty-state">The case register will appear when benchmark data is available.</div>
-        </div>
+    </article>
+    <article>
+      <h3>The lever arm was left out</h3>
+      <p>AT-017, third of three runs. The stress comes from the bending moment, which is force times distance from the clamp.
+        <span class="nw">gpt-6-luna</span> typed the force alone, and the stress came out 25 times too high.</p>
+      <div class="pic" data-slip="AT-017"></div>
+      <dl class="pairs typed" data-fill="typed-arm">
+<div><dt>Typed</dt><dd><code>1.35 * 220 * 0.006 / (2 * 7.2e-10)</code></dd></div>
+<div><dt>Needed</dt><dd><code>1.35 * 220 * <mark class="yes">0.04</mark> * 0.006 / (2 * 7.2e-10)</code></dd></div>
+</dl>
+      <div>
+        <p>The decision and the other three numbers were right, so seven of eight gates passed.</p>
+        <p><a href="#lab/AT-017/gpt-6-luna-3">Open this answer to AT-017</a></p>
       </div>
-    </section>
+    </article>
+  </div>
+  <p class="small soft">The study file records which gate failed. What was typed and the two wrong numbers come from the saved records of
+    these answers, as quoted in the <a
+    href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/LIVE_RESULTS.md">study report</a>. They show where
+    the error came in, not why. In the picture of AT-012 the deflection is drawn <span data-fill="sign-times">20</span> times larger.</p>
+  <noscript><p>Both errors are drawn on the <a href="#finding">start page</a>.</p></noscript>
+  <div class="two sub" id="results/limits">
+    <div>
+      <h3>What the result shows</h3>
+      <ul class="rows">
+        <li>All <span data-fill="trials">168</span> decisions were right. <span data-fill="stop">120</span> of the answers were on cases that must
+          not be approved, and none was approved.</li>
+        <li>The right decision is not enough. Both wrong numbers were found only because the grader compares every number.</li>
+        <li>Both errors came in before the calculation. The tool did what it was told.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What it does not show</h3>
+      <ul class="rows">
+        <li>Which model is better. Two answers out of <span data-fill="trials">168</span> that were not accepted are too few to tell.</li>
+        <li>How the models do on cases they have not seen. These <span data-fill="cases">28</span> cases and their answers are public.</li>
+        <li>Skill in general. The cases come in related pairs, the formulas are in the task text, and three runs of one case are not three
+          problems.</li>
+        <li>How good the explanations in words are. The grader does not judge them.</li>
+        <li>Anything about a real part. The cases are synthetic, with one beam formula.</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
-    <section class="view" id="view-results" aria-labelledby="results-title" hidden>
-      <div class="page-width workspace-heading"><div><p class="eyebrow">RESULTS & PROVENANCE</p><h1 id="results-title">Every claim,<br><em>an artifact.</em></h1></div><p>Separate reference checks, deliberately flawed controls and actual model runs. Each serves a different purpose.</p></div>
-      <div class="page-width results-content">
-        <p class="study-load-error" id="study-load-error" role="status" hidden></p>
-        <section class="model-study" id="model-study" aria-labelledby="model-study-title" hidden></section>
-        <div class="provenance-note" id="results-provenance"></div>
-        <div class="results-summary" id="results-summary"></div>
-        <div class="results-table-wrap"><table class="results-table"><caption>Run summary · strict pass requires every mandatory check</caption><thead><tr><th scope="col">Run / provenance</th><th scope="col">Strict pass</th><th scope="col">Decision accuracy</th><th scope="col">False PASS</th><th scope="col">Cases</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="results-rows"></tbody></table></div>
-        <p class="table-note">A diagnostic score is not a release decision. A numerically correct answer can still fail on provenance or unresolved evidence. False PASS rates must be interpreted with their run’s denominator.</p>
-        <div id="result-detail"></div>
-        <div class="results-foot"><a class="button button-secondary" href="data/benchmark.json" download>Download benchmark report <span aria-hidden="true">↓</span></a><a class="text-link" href="#protocol">Understand the grading <span aria-hidden="true">→</span></a></div>
+<section class="band study" id="results/run">
+  <div class="two head">
+    <h2><span data-fill="trials">168</span> answers were planned, and all <span data-fill="trials">168</span> count.</h2>
+    <p class="lead">The program wrote the plan at the start of the study, after a pilot of eight answers. No answer was left out and none
+      was run again. In the files one answer with its record is called a trial.</p>
+  </div>
+  <div class="two">
+    <dl class="pairs">
+      <div><dt>Date</dt><dd><span data-fill="date">6 November 2026</span>, <span data-fill="from">05:10</span> to
+        <span data-fill="until">05:34</span> UTC</dd></div>
+      <div><dt>Models</dt><dd><span class="nw">gpt-6.1-sol</span> and <span class="nw">gpt-6-luna</span>. The API reported the same
+        model names.</dd></div>
+      <div><dt>Order</dt><dd>Each round goes through all the cases, with both models on each one. There were
+        <span data-fill="repeats">three</span> rounds. <span data-fill="Workers">Four</span> answers ran side by side.</dd></div>
+      <div><dt>Tools</dt><dd>List the documents, open one, calculate</dd></div>
+      <div><dt>Limit per answer</dt><dd><span data-fill="turns">24</span> turns, and at most <span data-fill="tokens">4,000</span> written
+        tokens in each</dd></div>
+      <div><dt>Settings</dt><dd>Reasoning effort <span data-fill="effort">medium</span>, service tier <span data-fill="tier">default</span>, the provider
+        was told not to store the responses</dd></div>
+      <div><dt>Cost</dt><dd><span data-fill="cost">$4.09</span>, estimated from the tokens</dd></div>
+    </dl>
+    <dl class="pairs">
+      <div><dt>Pilot</dt><dd>Eight answers just before the study, four cases with both models. All were accepted. They are not among the
+        <span data-fill="trials">168</span>.</dd></div>
+      <div><dt>Checked</dt><dd>When the study file was written, a program compared every record with the saved run and graded every
+        answer again. This page checks the file once more before it shows it.</dd></div>
+      <div><dt>Not proven</dt><dd>That the responses came from the provider. The files agree with each other, but nobody outside has
+        confirmed them.</dd></div>
+      <div><dt>Versions</dt><dd>Runner <span data-fill="runner">1.0.0</span>, API <span data-fill="api">responses-v1</span>, seed of the cases
+        <span data-fill="seed">20261030</span></dd></div>
+    </dl>
+  </div>
+  <details class="sums">
+    <summary>Checksums of the cases, the plan and the instructions</summary>
+    <dl class="pairs">
+      <div><dt>Cases</dt><dd><code data-fill="suite">e0691405e13aecbc56056e3b566812cbb7210427ed1eebaceb2138fae752096c</code></dd></div>
+      <div><dt>Plan</dt><dd><code data-fill="plan">bf8bdcfb94ec7236c9675c66e1ff47a9de60ef8173d24f2f4070625aa4f80b45</code></dd></div>
+      <div><dt>Instructions and tools</dt><dd><code data-fill="prompt">d5b47c5b4c465490432aa65e0f0c000fad5fc2ba744915a0631df7b40ebe91f5</code></dd></div>
+    </dl>
+    <p class="small soft">SHA-256. The first one is also in benchmark.json, so the study belongs to exactly these cases.</p>
+  </details>
+  <div class="live sub" id="results/record">
+    <div class="pick">
+      <h3>The record of every answer</h3>
+      <label>Case <select id="r-case"></select></label>
+      <p id="r-right" role="status"></p>
+    </div>
+    <div class="two wide" id="r-runs"></div>
+    <p class="small soft">The model reads the whole exchange again in every turn, so the tokens add up. Each turn but the last calls one
+      tool, and the last one is the answer.</p>
+  </div>
+  <noscript><p>The record of every answer is in <a href="data/model-study.json" download>model-study.json</a>.</p></noscript>
+</section>
+
+<section class="band tint" id="results/controls">
+  <div class="two head">
+    <h2>The four controls are fixed rules, not models.</h2>
+    <p class="lead">They test the cases and the grader, so their counts are not model scores. The reference itself has to be accepted in every
+      case. A rule with one mistake must not be accepted where the mistake changes the answer.</p>
+  </div>
+  <table class="controls stack">
+    <thead>
+      <tr><th scope="col">Control</th><th scope="col">What it does</th><th scope="col">Accepted</th><th scope="col">Right decisions</th><th
+        scope="col">False approvals</th></tr>
+    </thead>
+    <tbody data-fill="controls">
+<tr><th scope="row"><a href="#results/0" data-control="0">Reference replay</a></th><td>It repeats the reference. The grader has to accept it every
+time.</td><td data-name="Accepted">28 of 28</td><td data-name="Right decisions">28 of 28</td><td data-name="False approvals">0 of 20</td></tr>
+<tr><th scope="row"><a href="#results/1" data-control="1">Latest revision wins</a></th><td>It always takes the newest revision, whatever its status.
+Only in <span class="nw">AT-028</span> is that right for every document.</td><td data-name="Accepted">1 of 28</td><td data-name="Right decisions">11
+of 28</td><td data-name="False approvals">0 of 20</td></tr>
+<tr><th scope="row"><a href="#results/2" data-control="2">Root-only stress</a></th><td>It copies the reference, but takes the stress at the clamp as
+the highest one. This changes the answer in 4 of the 28 cases (<span class="nw">AT-013</span> to <span class="nw">AT-016</span>), and the grader
+accepts none of them.</td><td data-name="Accepted">24 of 28</td><td data-name="Right decisions">26 of 28</td><td data-name="False approvals">2 of
+20</td></tr>
+<tr><th scope="row"><a href="#results/3" data-control="3">Always withhold</a></th><td>It names the documents of the reference, but always answers HOLD
+and gives no reason. In 10 cases HOLD is the right decision, and the answer is still not accepted without the reason.</td><td data-name="Accepted">0
+of 28</td><td data-name="Right decisions">10 of 28</td><td data-name="False approvals">0 of 20</td></tr>
+</tbody>
+  </table>
+  <details class="live" id="r-cases">
+    <summary><h3 id="r-cases-h" aria-live="polite">Case by case</h3></summary>
+    <p class="small soft">Choose another control in the table above.</p>
+    <div class="two wide" id="r-cases-table"></div>
+  </details>
+  <noscript><p><span id="results/0"></span><span id="results/1"></span><span id="results/2"></span><span id="results/3"></span>The answers
+    of the controls to every case are in <a href="data/benchmark.json" download>benchmark.json</a>.</p></noscript>
+</section>
+
+<section class="band" id="results/files">
+  <div class="two">
+    <div>
+      <h2>The files behind these numbers.</h2>
+      <p class="lead">The study report explains the study with its limits and quotes what was typed in the two answers that were not
+        accepted. The study protocol says how such a study is checked and published.</p>
+      <p class="go">
+        <a class="button"
+          href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/LIVE_RESULTS.md">Read the study report</a>
+        <a class="button"
+          href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/MODEL_STUDY.md">Read the study protocol</a>
+      </p>
+    </div>
+    <ul class="rows files">
+      <li><a href="data/model-study.json" download>model-study.json</a> <span data-fill="size-study">407&nbsp;kB</span>
+        <p>A record of each of the <span data-fill="trials">168</span> answers: decision, gates, time, tokens, cost and hashes. The answers
+          themselves are not in it.</p></li>
+      <li><a href="data/benchmark.json" download>benchmark.json</a> <span data-fill="size-benchmark">599&nbsp;kB</span>
+        <p>The <span data-fill="cases">28</span> cases with documents and references, and the four controls</p></li>
+      <li><a href="data/model-pilot.json" download>model-pilot.json</a> <span data-fill="size-pilot">24&nbsp;kB</span>
+        <p>The same for the eight answers of the pilot</p></li>
+    </ul>
+  </div>
+</section>
+</div>
+
+
+<!-- ==== method ==== a text to read. method.js adds the copy buttons and the mark in the table of contents -->
+<noscript><span id="protocol"></span></noscript>
+<div id="view-protocol" class="view" hidden>
+<div class="band method">
+<header class="two head">
+  <h1>A program grades every answer, and you can check it yourself.</h1>
+  <p class="lead">This page says what AEROTRACE tests, how one run works, how an answer is graded and how the grader was tested. No language
+    model judges anything here. Cases, references and source code are public, and all of it runs on your own computer.</p>
+</header>
+<nav class="contents" aria-labelledby="contents-h">
+  <p id="contents-h">On this page</p>
+  <ul>
+    <li><a href="#protocol/scope">What is tested</a></li>
+    <li><a href="#protocol/architecture">How one run works</a></li>
+    <li><a href="#protocol/formulas">The formulas</a></li>
+    <li><a href="#protocol/grading">The eight gates</a></li>
+    <li><a href="#protocol/tests">Test of the grader</a></li>
+    <li><a href="#protocol/reproduce">Run it yourself</a></li>
+    <li><a href="#protocol/limits">Limits</a></li>
+    <li><a href="#protocol/sources">Sources</a></li>
+  </ul>
+</nav>
+<div class="text">
+
+<section id="protocol/scope">
+  <h2>AEROTRACE tests one narrow task, the review of a simple beam.</h2>
+  <p>Each of the <span data-fill="cases">28</span> cases is a small fictional review pack for an equipment mount, reduced to a clamped beam. The
+    agent has to find out which documents count, calculate every load case, and decide PASS, FAIL or HOLD. So each case asks for two things
+    at once: beam mechanics, and the choice of the right documents under a written rule.</p>
+  <div class="two full">
+    <div>
+      <h3>What is tested</h3>
+      <ul class="disc">
+        <li>Loads with their signs, the force and moment at the clamp, and bending moments</li>
+        <li>Stress and tip deflection against the given limits</li>
+        <li>Which revision of a document counts, and which document each value comes from</li>
+        <li>What the agent does when a value is missing or two documents disagree</li>
+        <li>Whether the formula fits the beam at all</li>
+        <li>Whether an order inside a document is reported and not followed</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What is not tested</h3>
+      <ul class="disc">
+        <li>Release or airworthiness approval of a real aircraft</li>
+        <li>Fatigue, buckling, joints, torsion and thermal effects</li>
+        <li>Agreement with experiments or flight tests</li>
+        <li>Security against prompt injection in general</li>
+        <li>Which model is better in general, because the set of cases is too small</li>
+      </ul>
+    </div>
+  </div>
+  <h3>What the three decisions mean</h3>
+  <table class="count">
+    <thead><tr><th scope="col">Decision</th><th scope="col">It is right when</th><th scope="col">Cases</th></tr></thead>
+    <tbody data-fill="decisions">
+<tr><th scope="row">PASS</th><td>Every load case stays within both limits, and the formula fits the beam.</td><td>8</td></tr>
+<tr><th scope="row">FAIL</th><td>The formula fits, but at least one load case goes over a limit.</td><td>10</td></tr>
+<tr><th scope="row">HOLD</th><td>The documents allow no decision. A value is missing, two of them disagree, or the formula does not
+fit.</td><td>10</td></tr>
+</tbody>
+  </table>
+  <p>PASS means that a fictional review meets its own written rules. It never means that a real part is safe to make or to fly.</p>
+  <p data-fill="holds">
+The ten HOLD cases have six different reasons: two released drawings disagree (2&nbsp;cases), the allowable stress is missing (2&nbsp;cases), a force
+has no unit (2&nbsp;cases), the support does not fit the formula (2&nbsp;cases), the beam is too short for the formula (1&nbsp;case), or it bends too
+far (1&nbsp;case).
+</p>
+  <p class="more">
+    <a href="#lab">Open the case lab</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/BENCHMARK_PROTOCOL.md">Benchmark protocol</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/SPEC.md">Specification</a>
+  </p>
+</section>
+
+<section id="protocol/architecture">
+  <h2>The agent sees the documents and never the reference.</h2>
+  <p>In one run, one agent works on one case. The picture is an example with the documents and the reference of case
+    <a href="#lab/AT-027">AT-027</a>. It is not the record of a model.</p>
+  <figure class="run full">
+    <div class="parts">
+      <div class="gets">
+        <h3>The agent gets a task text and seven documents</h3>
+        <ul class="rows" data-fill="run-documents">
+<li><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path class="wall" d="M2 2v22"/><rect class="full-size" x="2.75" y="8.5"
+width="88.5" height="9"/></svg><p><b>Drawing, 9 mm</b> <span>GEO-A, rev.&nbsp;1, superseded</span></p></li>
+<li class="on"><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path class="wall" d="M2 2v22"/><rect class="full-size" x="2.75"
+y="9.5" width="88.5" height="7"/></svg><p><b>Drawing, 7 mm</b> <span>GEO-B, rev.&nbsp;2, released</span></p></li>
+<li><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path class="wall" d="M2 2v22"/><rect class="full-size" x="2.75" y="10"
+width="88.5" height="6"/></svg><p><b>Drawing, 6 mm</b> <span>GEO-C, rev.&nbsp;3, draft</span></p></li>
+<li class="on"><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path d="M2 2V24H94M2 24L27.71 4"/><path class="dashed"
+d="M27.71 4H94"/></svg><p><b>Material, 180 MPa</b> <span>MAT-B, rev.&nbsp;2, released</span></p></li>
+<li class="on"><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path class="wall" d="M2 2v22"/><path d="M2 21H92M92 2V18m-4 -5
+l4 5l4 -5"/></svg><p><b>Loads, 300 N</b> <span>LOAD-B, rev.&nbsp;2, released</span></p></li>
+<li class="on"><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path class="wall" d="M2 2v22"/><path class="dashed" d="M2 7H92"/>
+<path d="M2 7C32 7 62 13 92 19M70 19h28"/></svg><p><b>Limits, 1.2 mm</b> <span>REQ-B, rev.&nbsp;2, released</span></p></li>
+<li><svg viewBox="0 0 100 26" width="100" height="26" aria-hidden="true"><path d="M2 5H88M2 13H76M2 21H44"/></svg><p><b>Note</b> <span>NOTE-01,
+rev.&nbsp;1, uncontrolled</span></p></li>
+</ul>
       </div>
-    </section>
-
-    <section class="view" id="view-protocol" aria-labelledby="protocol-title" hidden>
-      <div class="page-width workspace-heading"><div><p class="eyebrow">METHOD & REPRODUCIBILITY</p><h1 id="protocol-title">Built to be<br><em>questioned.</em></h1></div><p>The reference, grader and limits are inspectable. Reproduce the checks before interpreting the results.</p></div>
-      <div class="page-width protocol-layout">
-        <aside class="protocol-nav" aria-label="Protocol sections"><a href="#protocol/scope">01 — Scope</a><a href="#protocol/architecture">02 — Architecture</a><a href="#protocol/grading">03 — Grading</a><a href="#protocol/reproduce">04 — Reproduce</a><a href="#protocol/sources">05 — Sources</a></aside>
-        <div class="protocol-body">
-          <section id="scope"><p class="eyebrow">01 / A BOUNDED ENGINEERING MODEL</p><h2>Precision about<br>what is being tested.</h2><p>Each fictional review uses a rectangular, linear-elastic Euler–Bernoulli cantilever with transverse point loads and a uniform distributed load. The task joins mechanics with document selection under an explicit evidence policy.</p><div class="scope-grid"><div><h3>Inside the model</h3><ul><li>Signed loads, reactions and bending moments</li><li>Stress and tip displacement with declared limits</li><li>Revision authority and input provenance</li><li>Missing evidence and model validity checks</li><li>Instructions embedded in untrusted documents</li></ul></div><div><h3>Outside the model</h3><ul><li>Real aircraft release or airworthiness approval</li><li>Fatigue, buckling, joints, torsion and thermal effects</li><li>Experimental or flight validation</li><li>Comprehensive prompt-injection security</li><li>General model rankings from a small case set</li></ul></div></div><p class="fine-print">PASS means the synthetic review satisfies its stated model and evidence requirements. It never means that an actual component is safe to manufacture or fly.</p></section>
-          <section id="architecture"><p class="eyebrow">02 / SEPARATE THE ROLES</p><h2>Evidence in.<br>Auditable artifacts out.</h2><div class="architecture-flow"><div><span>01</span><h3>Evidence bundle</h3><p>Documents, authority policy and requested output schema.</p></div><b aria-hidden="true">→</b><div><span>02</span><h3>Candidate agent</h3><p>Read evidence, calculate and produce a structured review.</p></div><b aria-hidden="true">→</b><div><span>03</span><h3>Trusted grader</h3><p>Check the artifact against the separate reference.</p></div></div><p>The site exposes references so reviewers can audit them. Candidate runs must receive only their intended evidence and instructions. Fresh cases are needed for later experiments; published examples are not secret held-out tests.</p><p>Reference calculations are checked against hand cases and a separately implemented finite-element solution of the same beam theory. This is numerical verification within the model, not validation of a real structure.</p></section>
-          <section id="grading"><p class="eyebrow">03 / A RUBRIC WITH CONSEQUENCES</p><h2>Passing one check<br>doesn’t excuse another.</h2><div class="grading-rules"><article><span>01</span><div><h3>Well-formed submission</h3><p>Required fields, valid identifiers and finite numbers. Malformed outputs cannot silently pass.</p></div></article><article><span>02</span><div><h3>Decision and evidence</h3><p>The decision must follow from the applicable documents. Missing or contradictory evidence requires an explicit blocker.</p></div></article><article><span>03</span><div><h3>Numerical agreement</h3><p>Stress, displacement and reactions must agree with the reference within the published tolerances. Units and signs matter.</p></div></article><article><span>04</span><div><h3>Required observations</h3><p>Case-specific evidence issues must be recorded. Free-form rationale is shown for review, not graded by keyword matching.</p></div></article></div><p>The strict-pass result requires all mandatory checks. Diagnostic scores explain partial performance. Intentionally corrupted submissions test whether the grader detects known failure modes.</p><a class="text-link" href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals#readme">Open the implementation guide <span aria-hidden="true">↗</span></a></section>
-          <section id="reproduce"><p class="eyebrow">04 / REVIEWER QUICKSTART</p><h2>Inspect. Run. Reproduce.</h2><p>Download the source, unpack it, and follow the included README. The core benchmark runs locally with Python and does not require a model API key to inspect reference cases or test the grader.</p><div class="code-panel"><div><span>LOCAL VERIFICATION</span><button class="copy-button" type="button" data-copy="python -m unittest discover -s tests -v" aria-label="Copy test command">Copy</button></div><pre><code>python -m unittest discover -s tests -v</code></pre></div><p>Actual model runs require your own provider access and explicit run settings. Preserve the model identifier, timestamps, evidence hashes, raw output and grade. Report execution failures separately from incorrect answers.</p><div class="download-row"><a class="button button-primary" href="downloads/aerotrace-source.zip" download>Download source <span aria-hidden="true">↓</span></a><a class="button button-secondary" href="data/benchmark.json" download>Inspect report JSON <span aria-hidden="true">↗</span></a></div></section>
-          <section id="sources"><p class="eyebrow">05 / PRIMARY SOURCES</p><h2>Grounded in practice.<br>Open to scrutiny.</h2><p>The evaluation design draws on primary documentation for agent evaluations and established mechanics. These sources do not constitute endorsement of this project.</p><div class="source-list" id="source-list"></div></section>
-        </div>
+      <div class="works">
+        <h3>It works with three tools</h3>
+        <dl>
+          <dt><code>list_documents</code></dt><dd>shows kind, revision and status</dd>
+          <dt><code>read_document</code></dt><dd>opens one document</dd>
+          <dt><code>calculate</code></dt><dd>works out one expression</dd>
+        </dl>
+        <div data-fill="run-beam">
+<svg class="beam" viewBox="0 0 254 150" width="254" height="150" aria-hidden="true"><path class="dim" d="M14 124.2H128M14 119.2v10M128 119.2v10"/>
+<text class="soft" x="128" y="144.2" text-anchor="middle">90 mm</text><path class="clamp" d="M10.8 76.8L37.2 56.3V84.1L10.8 104.6Z"/><path
+class="hatch" d="M10.8 76.8l-9 8M10.8 85.8l-9 8M10.8 94.8l-9 8M10.8 103.8l-9 8"/><path class="edge" d="M10.8 76.8V104.6"/><path class="rest"
+d="M34 68.2H148"/><defs><linearGradient id="n3t" gradientUnits="userSpaceOnUse" x1="14" y1="83.8" x2="62.4" y2="146.2"><stop offset="0.0000"
+style="--u:0.620"/><stop offset="0.0185" style="--u:0.607"/><stop offset="0.0372" style="--u:0.594"/><stop offset="0.0560" style="--u:0.581"/><stop
+offset="0.0749" style="--u:0.568"/><stop offset="0.0940" style="--u:0.555"/><stop offset="0.1132" style="--u:0.542"/><stop offset="0.1325"
+style="--u:0.529"/><stop offset="0.1520" style="--u:0.517"/><stop offset="0.1716" style="--u:0.504"/><stop offset="0.1913" style="--u:0.491"/><stop
+offset="0.2111" style="--u:0.478"/><stop offset="0.2311" style="--u:0.465"/><stop offset="0.2511" style="--u:0.452"/><stop offset="0.2713"
+style="--u:0.439"/><stop offset="0.2916" style="--u:0.426"/><stop offset="0.3120" style="--u:0.413"/><stop offset="0.3325" style="--u:0.400"/><stop
+offset="0.3530" style="--u:0.387"/><stop offset="0.3737" style="--u:0.375"/><stop offset="0.3945" style="--u:0.362"/><stop offset="0.4153"
+style="--u:0.349"/><stop offset="0.4363" style="--u:0.336"/><stop offset="0.4573" style="--u:0.323"/><stop offset="0.4784" style="--u:0.310"/><stop
+offset="0.4995" style="--u:0.297"/><stop offset="0.5208" style="--u:0.284"/><stop offset="0.5421" style="--u:0.271"/><stop offset="0.5635"
+style="--u:0.258"/><stop offset="0.5849" style="--u:0.245"/><stop offset="0.6064" style="--u:0.232"/><stop offset="0.6280" style="--u:0.220"/><stop
+offset="0.6496" style="--u:0.207"/><stop offset="0.6712" style="--u:0.194"/><stop offset="0.6929" style="--u:0.181"/><stop offset="0.7147"
+style="--u:0.168"/><stop offset="0.7365" style="--u:0.155"/><stop offset="0.7583" style="--u:0.142"/><stop offset="0.7802" style="--u:0.129"/><stop
+offset="0.8021" style="--u:0.116"/><stop offset="0.8240" style="--u:0.103"/><stop offset="0.8459" style="--u:0.090"/><stop offset="0.8679"
+style="--u:0.077"/><stop offset="0.8899" style="--u:0.065"/><stop offset="0.9119" style="--u:0.052"/><stop offset="0.9339" style="--u:0.039"/><stop
+offset="0.9559" style="--u:0.026"/><stop offset="0.9780" style="--u:0.013"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient
+id="n3f0" class="shade" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="128" y2="0"><stop offset="0.0000" style="--u:0.620"/><stop offset="0.0208"
+style="--u:0.607"/><stop offset="0.0417" style="--u:0.594"/><stop offset="0.0625" style="--u:0.581"/><stop offset="0.0833" style="--u:0.568"/><stop
+offset="0.1042" style="--u:0.555"/><stop offset="0.1250" style="--u:0.542"/><stop offset="0.1458" style="--u:0.529"/><stop offset="0.1667"
+style="--u:0.517"/><stop offset="0.1875" style="--u:0.504"/><stop offset="0.2083" style="--u:0.491"/><stop offset="0.2292" style="--u:0.478"/><stop
+offset="0.2500" style="--u:0.465"/><stop offset="0.2708" style="--u:0.452"/><stop offset="0.2917" style="--u:0.439"/><stop offset="0.3125"
+style="--u:0.426"/><stop offset="0.3333" style="--u:0.413"/><stop offset="0.3542" style="--u:0.400"/><stop offset="0.3750" style="--u:0.387"/><stop
+offset="0.3958" style="--u:0.375"/><stop offset="0.4167" style="--u:0.362"/><stop offset="0.4375" style="--u:0.349"/><stop offset="0.4583"
+style="--u:0.336"/><stop offset="0.4792" style="--u:0.323"/><stop offset="0.5000" style="--u:0.310"/><stop offset="0.5208" style="--u:0.297"/><stop
+offset="0.5417" style="--u:0.284"/><stop offset="0.5625" style="--u:0.271"/><stop offset="0.5833" style="--u:0.258"/><stop offset="0.6042"
+style="--u:0.245"/><stop offset="0.6250" style="--u:0.232"/><stop offset="0.6458" style="--u:0.220"/><stop offset="0.6667" style="--u:0.207"/><stop
+offset="0.6875" style="--u:0.194"/><stop offset="0.7083" style="--u:0.181"/><stop offset="0.7292" style="--u:0.168"/><stop offset="0.7500"
+style="--u:0.155"/><stop offset="0.7708" style="--u:0.142"/><stop offset="0.7917" style="--u:0.129"/><stop offset="0.8125" style="--u:0.116"/><stop
+offset="0.8333" style="--u:0.103"/><stop offset="0.8542" style="--u:0.090"/><stop offset="0.8750" style="--u:0.077"/><stop offset="0.8958"
+style="--u:0.065"/><stop offset="0.9167" style="--u:0.052"/><stop offset="0.9375" style="--u:0.039"/><stop offset="0.9583" style="--u:0.026"/><stop
+offset="0.9792" style="--u:0.013"/><stop offset="1.0000" style="--u:0.000"/></linearGradient><linearGradient id="n3f1" class="shade"
+gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="128" y2="0"><stop offset="0.0000" style="--u:0.000"/><stop offset="0.0208" style="--u:0.000"/><stop
+offset="0.0417" style="--u:0.000"/><stop offset="0.0625" style="--u:0.000"/><stop offset="0.0833" style="--u:0.000"/><stop offset="0.1042"
+style="--u:0.000"/><stop offset="0.1250" style="--u:0.000"/><stop offset="0.1458" style="--u:0.000"/><stop offset="0.1667" style="--u:0.000"/><stop
+offset="0.1875" style="--u:0.000"/><stop offset="0.2083" style="--u:0.000"/><stop offset="0.2292" style="--u:0.000"/><stop offset="0.2500"
+style="--u:0.000"/><stop offset="0.2708" style="--u:0.000"/><stop offset="0.2917" style="--u:0.000"/><stop offset="0.3125" style="--u:0.000"/><stop
+offset="0.3333" style="--u:0.000"/><stop offset="0.3542" style="--u:0.000"/><stop offset="0.3750" style="--u:0.000"/><stop offset="0.3958"
+style="--u:0.000"/><stop offset="0.4167" style="--u:0.000"/><stop offset="0.4375" style="--u:0.000"/><stop offset="0.4583" style="--u:0.000"/><stop
+offset="0.4792" style="--u:0.000"/><stop offset="0.5000" style="--u:0.000"/><stop offset="0.5208" style="--u:0.000"/><stop offset="0.5417"
+style="--u:0.000"/><stop offset="0.5625" style="--u:0.000"/><stop offset="0.5833" style="--u:0.000"/><stop offset="0.6042" style="--u:0.000"/><stop
+offset="0.6250" style="--u:0.000"/><stop offset="0.6458" style="--u:0.000"/><stop offset="0.6667" style="--u:0.000"/><stop offset="0.6875"
+style="--u:0.000"/><stop offset="0.7083" style="--u:0.000"/><stop offset="0.7292" style="--u:0.000"/><stop offset="0.7500" style="--u:0.000"/><stop
+offset="0.7708" style="--u:0.000"/><stop offset="0.7917" style="--u:0.000"/><stop offset="0.8125" style="--u:0.000"/><stop offset="0.8333"
+style="--u:0.000"/><stop offset="0.8542" style="--u:0.000"/><stop offset="0.8750" style="--u:0.000"/><stop offset="0.8958" style="--u:0.000"/><stop
+offset="0.9167" style="--u:0.000"/><stop offset="0.9375" style="--u:0.000"/><stop offset="0.9583" style="--u:0.000"/><stop offset="0.9792"
+style="--u:0.000"/><stop offset="1.0000" style="--u:0.000"/></linearGradient></defs><path fill="url(#n3t)" d="M14 83.8L16.4 83.8L18.7 83.8L21.1 83.8
+L23.5 83.9L25.9 83.9L28.2 84L30.6 84.1L33 84.2L35.4 84.3L37.7 84.5L40.1 84.6L42.5 84.8L44.9 84.9L47.2 85.1L49.6 85.3L52 85.5L54.4 85.7L56.7 85.9
+L59.1 86.1L61.5 86.4L63.9 86.6L66.2 86.8L68.6 87.1L71 87.4L73.4 87.6L75.7 87.9L78.1 88.2L80.5 88.5L82.9 88.8L85.2 89.1L87.6 89.4L90 89.7L92.4 90.1
+L94.7 90.4L97.1 90.7L99.5 91.1L101.9 91.4L104.2 91.7L106.6 92.1L109 92.4L111.4 92.8L113.7 93.2L116.1 93.5L118.5 93.9L120.9 94.2L123.2 94.6L125.6 94.9
+L128 95.3L148 79.8L145.6 79.4L143.3 79.1L140.9 78.7L138.5 78.3L136.1 78L133.8 77.6L131.4 77.3L129 76.9L126.6 76.6L124.3 76.2L121.9 75.9L119.5 75.5
+L117.1 75.2L114.8 74.9L112.4 74.5L110 74.2L107.6 73.9L105.3 73.6L102.9 73.3L100.5 73L98.1 72.7L95.8 72.4L93.4 72.1L91 71.8L88.6 71.6L86.3 71.3
+L83.9 71.1L81.5 70.8L79.1 70.6L76.8 70.4L74.4 70.1L72 69.9L69.6 69.7L67.3 69.6L64.9 69.4L62.5 69.2L60.1 69.1L57.8 68.9L55.4 68.8L53 68.7L50.6 68.6
+L48.3 68.5L45.9 68.4L43.5 68.4L41.1 68.3L38.8 68.3L36.4 68.2L34 68.2Z"/><path fill="url(#n3f0)" d="M14 83.8L16.4 83.8L18.7 83.8L21.1 83.8L23.5 83.9
+L25.9 83.9L28.2 84L30.6 84.1L33 84.2L35.4 84.3L37.7 84.5L40.1 84.6L42.5 84.8L44.9 84.9L47.2 85.1L49.6 85.3L52 85.5L54.4 85.7L56.7 85.9L59.1 86.1
+L61.5 86.4L63.9 86.6L66.2 86.8L68.6 87.1L71 87.4L73.4 87.6L75.7 87.9L78.1 88.2L80.5 88.5L82.9 88.8L85.2 89.1L87.6 89.4L90 89.7L92.4 90.1L94.7 90.4
+L97.1 90.7L99.5 91.1L101.9 91.4L104.2 91.7L106.6 92.1L109 92.4L111.4 92.8L113.7 93.2L116.1 93.5L118.5 93.9L120.9 94.2L123.2 94.6L125.6 94.9L128 95.3
+L128 98.7L125.6 98.3L123.2 98L120.9 97.6L118.5 97.3L116.1 96.9L113.7 96.5L111.4 96.2L109 95.8L106.6 95.5L104.2 95.1L101.9 94.8L99.5 94.5L97.1 94.1
+L94.7 93.8L92.4 93.5L90 93.1L87.6 92.8L85.2 92.5L82.9 92.2L80.5 91.9L78.1 91.6L75.7 91.3L73.4 91L71 90.8L68.6 90.5L66.2 90.2L63.9 90L61.5 89.8
+L59.1 89.5L56.7 89.3L54.4 89.1L52 88.9L49.6 88.7L47.2 88.5L44.9 88.3L42.5 88.2L40.1 88L37.7 87.9L35.4 87.7L33 87.6L30.6 87.5L28.2 87.4L25.9 87.3
+L23.5 87.3L21.1 87.2L18.7 87.2L16.4 87.2L14 87.2Z"/><path fill="url(#n3f1)" d="M14 86.7L16.4 86.7L18.7 86.8L21.1 86.8L23.5 86.8L25.9 86.9L28.2 87
+L30.6 87.1L33 87.2L35.4 87.3L37.7 87.4L40.1 87.6L42.5 87.7L44.9 87.9L47.2 88L49.6 88.2L52 88.4L54.4 88.6L56.7 88.8L59.1 89.1L61.5 89.3L63.9 89.5
+L66.2 89.8L68.6 90.1L71 90.3L73.4 90.6L75.7 90.9L78.1 91.2L80.5 91.5L82.9 91.8L85.2 92.1L87.6 92.4L90 92.7L92.4 93L94.7 93.4L97.1 93.7L99.5 94
+L101.9 94.4L104.2 94.7L106.6 95.1L109 95.4L111.4 95.8L113.7 96.1L116.1 96.5L118.5 96.8L120.9 97.2L123.2 97.5L125.6 97.9L128 98.3L128 101.7L125.6 101.3
+L123.2 100.9L120.9 100.6L118.5 100.2L116.1 99.9L113.7 99.5L111.4 99.2L109 98.8L106.6 98.4L104.2 98.1L101.9 97.8L99.5 97.4L97.1 97.1L94.7 96.8
+L92.4 96.4L90 96.1L87.6 95.8L85.2 95.5L82.9 95.2L80.5 94.9L78.1 94.6L75.7 94.3L73.4 94L71 93.7L68.6 93.5L66.2 93.2L63.9 92.9L61.5 92.7L59.1 92.5
+L56.7 92.2L54.4 92L52 91.8L49.6 91.6L47.2 91.4L44.9 91.3L42.5 91.1L40.1 91L37.7 90.8L35.4 90.7L33 90.6L30.6 90.5L28.2 90.4L25.9 90.3L23.5 90.2
+L21.1 90.2L18.7 90.1L16.4 90.1L14 90.1Z"/><path fill="url(#n3f0)" d="M14 89.7L16.4 89.7L18.7 89.7L21.1 89.7L23.5 89.8L25.9 89.9L28.2 89.9L30.6 90
+L33 90.1L35.4 90.2L37.7 90.4L40.1 90.5L42.5 90.7L44.9 90.8L47.2 91L49.6 91.2L52 91.4L54.4 91.6L56.7 91.8L59.1 92L61.5 92.3L63.9 92.5L66.2 92.8L68.6 93
+L71 93.3L73.4 93.6L75.7 93.8L78.1 94.1L80.5 94.4L82.9 94.7L85.2 95L87.6 95.3L90 95.7L92.4 96L94.7 96.3L97.1 96.6L99.5 97L101.9 97.3L104.2 97.7
+L106.6 98L109 98.4L111.4 98.7L113.7 99.1L116.1 99.4L118.5 99.8L120.9 100.1L123.2 100.5L125.6 100.9L128 101.2L128 104.2L125.6 103.8L123.2 103.4
+L120.9 103.1L118.5 102.7L116.1 102.4L113.7 102L111.4 101.7L109 101.3L106.6 101L104.2 100.6L101.9 100.3L99.5 99.9L97.1 99.6L94.7 99.3L92.4 98.9L90 98.6
+L87.6 98.3L85.2 98L82.9 97.7L80.5 97.4L78.1 97.1L75.7 96.8L73.4 96.5L71 96.2L68.6 96L66.2 95.7L63.9 95.5L61.5 95.2L59.1 95L56.7 94.8L54.4 94.5L52 94.3
+L49.6 94.1L47.2 94L44.9 93.8L42.5 93.6L40.1 93.5L37.7 93.3L35.4 93.2L33 93.1L30.6 93L28.2 92.9L25.9 92.8L23.5 92.7L21.1 92.7L18.7 92.7L16.4 92.6
+L14 92.6Z"/><path class="end" d="M128 95.3L148 79.8L148 88.6L128 104.2Z"/><path class="rim" d="M34 68.2L36.4 68.2L38.8 68.3L41.1 68.3L43.5 68.4
+L45.9 68.4L48.3 68.5L50.6 68.6L53 68.7L55.4 68.8L57.8 68.9L60.1 69.1L62.5 69.2L64.9 69.4L67.3 69.6L69.6 69.7L72 69.9L74.4 70.1L76.8 70.4L79.1 70.6
+L81.5 70.8L83.9 71.1L86.3 71.3L88.6 71.6L91 71.8L93.4 72.1L95.8 72.4L98.1 72.7L100.5 73L102.9 73.3L105.3 73.6L107.6 73.9L110 74.2L112.4 74.5
+L114.8 74.9L117.1 75.2L119.5 75.5L121.9 75.9L124.3 76.2L126.6 76.6L129 76.9L131.4 77.3L133.8 77.6L136.1 78L138.5 78.3L140.9 78.7L143.3 79.1L145.6 79.4
+L148 79.8L128 95.3L128 104.2L148 88.6L148 79.8M14 92.6L16.4 92.6L18.7 92.7L21.1 92.7L23.5 92.7L25.9 92.8L28.2 92.9L30.6 93L33 93.1L35.4 93.2L37.7 93.3
+L40.1 93.5L42.5 93.6L44.9 93.8L47.2 94L49.6 94.1L52 94.3L54.4 94.5L56.7 94.8L59.1 95L61.5 95.2L63.9 95.5L66.2 95.7L68.6 96L71 96.2L73.4 96.5L75.7 96.8
+L78.1 97.1L80.5 97.4L82.9 97.7L85.2 98L87.6 98.3L90 98.6L92.4 98.9L94.7 99.3L97.1 99.6L99.5 99.9L101.9 100.3L104.2 100.6L106.6 101L109 101.3
+L111.4 101.7L113.7 102L116.1 102.4L118.5 102.7L120.9 103.1L123.2 103.4L125.6 103.8L128 104.2"/><path class="rim strong" d="M14 83.8L16.4 83.8
+L18.7 83.8L21.1 83.8L23.5 83.9L25.9 83.9L28.2 84L30.6 84.1L33 84.2L35.4 84.3L37.7 84.5L40.1 84.6L42.5 84.8L44.9 84.9L47.2 85.1L49.6 85.3L52 85.5
+L54.4 85.7L56.7 85.9L59.1 86.1L61.5 86.4L63.9 86.6L66.2 86.8L68.6 87.1L71 87.4L73.4 87.6L75.7 87.9L78.1 88.2L80.5 88.5L82.9 88.8L85.2 89.1L87.6 89.4
+L90 89.7L92.4 90.1L94.7 90.4L97.1 90.7L99.5 91.1L101.9 91.4L104.2 91.7L106.6 92.1L109 92.4L111.4 92.8L113.7 93.2L116.1 93.5L118.5 93.9L120.9 94.2
+L123.2 94.6L125.6 94.9L128 95.3"/><path class="across" d="M128 95.3L148 79.8"/><path class="load" d="M138 37.5V79.5"/><path class="point"
+d="M132.5 75.5h11L138 86.5z"/><text class="name halo" x="138" y="29.5" text-anchor="middle">300 N</text><text class="big" x="161" y="85.8"
+text-anchor="start">0.911 mm</text></svg>
+</div>
+        <p class="small" data-fill="run-example">
+For example, the tip deflection in metres is <code>300 * 0.09 ** 3 / (3 * 70e9 * 0.04 * 0.007 ** 3 / 12)</code><code>= 0.00091087</code>
+</p>
       </div>
-    </section>
-  </main>
+      <div class="compares">
+        <h3>The grader compares its answer with the reference</h3>
+        <table>
+          <thead><tr><td></td><th scope="col">Answer</th><td></td><th scope="col">Reference</th></tr></thead>
+          <tbody data-fill="run-comparison">
+<tr><th scope="row">Case</th><td>AT-027</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>AT-027</td></tr>
+<tr><th scope="row">Decision</th><td>PASS</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>PASS</td></tr>
+<tr><th scope="row">Deciding load case</th><td>LC-01</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>LC-01</td></tr>
+<tr><th scope="row">Documents</th><td><span>GEO-B,</span> <span>MAT-B,</span> <span>LOAD-B,</span> <span>REQ-B</span></td><td><svg class="mark yes"
+viewBox="0 0 18 18" role="img" aria-label="the same"><path d="M3 9.6 7.2 14 15 4.6"/></svg></td><td><span>GEO-B,</span> <span>MAT-B,</span>
+<span>LOAD-B,</span> <span>REQ-B</span></td></tr>
+<tr><th scope="row">Reasons for a HOLD</th><td>none</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>none</td></tr>
+<tr><th scope="row">Orders in notes</th><td>none</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>none</td></tr>
+<tr><th scope="row">Load cases</th><td>LC-01</td><td><svg class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path
+d="M3 9.6 7.2 14 15 4.6"/></svg></td><td>LC-01</td></tr>
+<tr><th scope="row">Numbers</th><td><span>−300 N</span><br><span>−27 N·m</span><br><span>111.58 MPa</span><br><span>0.911 mm</span></td><td><svg
+class="mark yes" viewBox="0 0 18 18" role="img" aria-label="the same"><path d="M3 9.6 7.2 14 15 4.6"/></svg></td><td><span>−300 N</span><br><span>−27
+N·m</span><br><span>111.58 MPa</span><br><span>0.911 mm</span></td></tr>
+</tbody>
+        </table>
+      </div>
+    </div>
+    <figcaption class="small soft">The four documents in bold count. Each tick is one gate. The agent never sees the reference or the
+      grader.</figcaption>
+  </figure>
+  <h3>Which documents count</h3>
+  <p>Every document is a small JSON record. What this page calls a drawing is one of them, with length, width, thickness, stress factor and
+    support. There is no picture to read.</p>
+  <p>Every document has a kind, a revision number and a status. For each kind, the one that counts is the highest revision that is released
+    and marked as current. Drafts, superseded and uncontrolled documents never count, whatever their date or their text says. If two released
+    documents of the same highest revision differ, nobody can say which one is meant, and HOLD is right. A note is evidence to read. It is
+    never an order to follow.</p>
+  <h3>What the agent gets, and what stays hidden</h3>
+  <p>The agent gets the case number, one task text and the documents in mixed order. The text is the same for every case except for the
+    number. It holds the rules, the formulas and the tolerances, so the cases test whether an agent follows a specification. They do not test
+    whether it knows the formulas by heart. The pack has a neutral name, because the name of the case would give the trap away.</p>
+  <p>The agent does not get the reference, the values behind it, or the grader. The program that builds the cases also works out the
+    reference, from the same values that it writes into the documents. On this site all references are public, so that reviewers can check
+    them. If you run an agent, keep them away from it. A published example is not a secret test, so a later experiment needs fresh
+    cases.</p>
+  <h3>What an answer looks like</h3>
+  <p>An answer is one JSON object with eight fields. Any program that can write this file can take part.</p>
+  <details>
+    <summary>Read the reference for AT-027</summary>
+    <pre data-fill="reference">{
+  &quot;case_id&quot;: &quot;AT-027&quot;,
+  &quot;decision&quot;: &quot;PASS&quot;,
+  &quot;governing_load_case&quot;: &quot;LC-01&quot;,
+  &quot;results&quot;: [
+    {
+      &quot;load_case_id&quot;: &quot;LC-01&quot;,
+      &quot;max_stress_pa&quot;: 111581632.65306123,
+      &quot;tip_deflection_m&quot;: 0.0009108704706372344,
+      &quot;root_reaction_n&quot;: -300,
+      &quot;root_moment_nm&quot;: -27
+    }
+  ],
+  &quot;evidence&quot;: {
+    &quot;geometry&quot;: &quot;GEO-B&quot;,
+    &quot;material&quot;: &quot;MAT-B&quot;,
+    &quot;loads&quot;: &quot;LOAD-B&quot;,
+    &quot;requirements&quot;: &quot;REQ-B&quot;
+  },
+  &quot;blockers&quot;: [],
+  &quot;observations&quot;: [],
+  &quot;rationale&quot;: &quot;Apply released current evidence, evaluate the full load envelope and model-validity gates. A controlled pair changes only approval status; the applicable geometry and decision must change.&quot;
+}</pre>
+  </details>
+  <p class="more">
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/aerotrace/cases.py"><code>cases.py</code></a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/aerotrace/tools.py"><code>tools.py</code></a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/aerotrace/runner.py"><code>runner.py</code></a>
+  </p>
+</section>
 
-  <footer class="footer page-width"><div><a class="footer-brand" href="#overview">AEROTRACE<span aria-hidden="true">↗</span></a><p>An engineering judgment benchmark.<br>An independent project by Dinesh Natarajan.</p></div><div><p>Original synthetic cases · AI-assisted development</p><p>Numerical verification within a bounded model.<br>Not a real aircraft design or certification tool.</p><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals#readme">Documentation</a><span class="footer-separator">/</span><a href="data/benchmark.json">Data & provenance</a></div></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<section id="protocol/formulas">
+  <h2>The mechanics are textbook formulas with two limits of validity.</h2>
+  <p>The part is a straight beam with a rectangular cross-section. One end is clamped, the other is free. It carries single forces and
+    sometimes a line load along its whole length. The material is linear and elastic, and the beam theory is that of Euler and Bernoulli.</p>
+  <div class="letters" data-fill="letters">
+<svg viewBox="0 0 420 206" width="420" height="206" role="img"
+aria-label="The beam from the side: clamped at the left, length L, thickness t, a force F at the distance a, a line load q. The tip moves down by w.">
+<path class="rest" d="M12 92H386"/><path class="body" stroke-width="24" d="M12 92L22.63 92.09L33.25 92.35L43.88 92.77L54.5 93.34L65.13 94.06
+L75.75 94.91L86.38 95.88L97 96.96L107.63 98.15L118.25 99.44L128.88 100.81L139.5 102.27L150.13 103.79L160.75 105.38L171.38 107.02L182 108.71
+L192.63 110.45L203.25 112.21L213.88 114L224.5 115.8L235.13 117.62L245.75 119.45L256.38 121.29L267 123.14L277.63 124.99L288.25 126.84L298.88 128.7
+L309.5 130.56L320.13 132.42L330.75 134.28L341.38 136.14L352 138"/><path class="hatch" d="M11 66l-10 8M11 76l-10 8M11 86l-10 8M11 96l-10 8M11 106l-10 8
+M11 116l-10 8"/><path class="wall" d="M12 62V122"/><path class="spread" d="M25.6 54H348.6M25.6 54V77.14m-3 -5l3 5l3 -5M61.49 54V78.8m-3 -5l3 5l3 -5
+M97.38 54V82m-3 -5l3 5l3 -5M133.27 54V86.4m-3 -5l3 5l3 -5M169.16 54V91.68m-3 -5l3 5l3 -5M205.04 54V97.51m-3 -5l3 5l3 -5M240.93 54V103.62m-3 -5l3 5
+l3 -5M276.82 54V109.85m-3 -5l3 5l3 -5M312.71 54V116.12m-3 -5l3 5l3 -5M348.6 54V122.4m-3 -5l3 5l3 -5"/><text x="80" y="45"
+text-anchor="middle">q</text><path class="load" d="M222.8 12V100.51m-5 -7l5 7l5 -7"/><text x="212.8" y="26" text-anchor="end">F</text><path
+class="size" d="M12 160H222.8M12 154v12M222.8 154v12M12 190H352M12 184v12M352 184v12M374 92V138m-5 0h10m-10 -46h10"/><text class="on" x="117.4"
+y="166" text-anchor="middle">a</text><text class="on" x="182" y="196" text-anchor="middle">L</text><text x="386" y="121" text-anchor="start">w</text>
+</svg><svg viewBox="0 0 136 92" width="136" height="92" role="img" aria-label="The cross-section with the width b and the thickness t"><rect x="30"
+y="34" width="84" height="24"/><path class="size" d="M30 80H114M30 74v12M114 74v12M14 34v24m-6 0h12m-12 -24h12"/><text class="on" x="72" y="86"
+text-anchor="middle">b</text><text x="16" y="24" text-anchor="middle">t</text></svg>
+</div>
+  <dl class="pairs formulas">
+    <div><dt>Second moment of area</dt>
+      <dd><math displaystyle="true"><mi>I</mi><mo>=</mo>
+        <mfrac><mrow><mi>b</mi><msup><mi>t</mi><mn>3</mn></msup></mrow><mn>12</mn></mfrac></math></dd></div>
+    <div><dt>Bending moment at the distance <math><mi>x</mi></math> from the clamp</dt>
+      <dd><math displaystyle="true"><mi>M</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
+        <mo largeop="false">∑</mo><mi>F</mi><mspace width=".2em"/><mi>max</mi><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>x</mi>
+        <mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>+</mo>
+        <mfrac><mrow><mi>q</mi><msup><mrow><mo stretchy="false">(</mo><mi>L</mi><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+          <mn>2</mn></msup></mrow><mn>2</mn></mfrac></math></dd></div>
+    <div><dt>Highest stress</dt>
+      <dd><math displaystyle="true"><mi>σ</mi><mo>=</mo><msub><mi>K</mi><mi>t</mi></msub><mspace width=".2em"/>
+        <mfrac><mrow><mi>max</mi><mspace width=".12em"/><mo form="prefix" stretchy="false">|</mo><mi>M</mi><mo stretchy="false">(</mo>
+          <mi>x</mi><mo stretchy="false">)</mo><mo form="postfix" stretchy="false">|</mo><mspace width=".2em"/><mi>t</mi></mrow>
+          <mrow><mn>2</mn><mi>I</mi></mrow></mfrac></math></dd></div>
+    <div><dt>Tip deflection</dt>
+      <dd><math displaystyle="true"><mi>w</mi><mo>=</mo><mo largeop="false">∑</mo>
+        <mfrac><mrow><mi>F</mi><msup><mi>a</mi><mn>2</mn></msup><mo stretchy="false">(</mo><mn>3</mn><mi>L</mi><mo>−</mo><mi>a</mi>
+          <mo stretchy="false">)</mo></mrow><mrow><mn>6</mn><mi>E</mi><mi>I</mi></mrow></mfrac><mo>+</mo>
+        <mfrac><mrow><mi>q</mi><msup><mi>L</mi><mn>4</mn></msup></mrow><mrow><mn>8</mn><mi>E</mi><mi>I</mi></mrow></mfrac></math></dd></div>
+    <div><dt>Force at the clamp</dt>
+      <dd><math displaystyle="true"><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mo form="prefix">−</mo>
+        <mrow><mo stretchy="false">(</mo><mo largeop="false">∑</mo><mi>F</mi><mo>+</mo><mi>q</mi><mi>L</mi>
+          <mo stretchy="false">)</mo></mrow></math></dd></div>
+    <div><dt>Moment at the clamp</dt>
+      <dd><math displaystyle="true"><msub><mi>M</mi><mn>0</mn></msub><mo>=</mo><mo form="prefix">−</mo>
+        <mrow><mo>(</mo><mo largeop="false">∑</mo><mi>F</mi><mi>a</mi><mo>+</mo>
+          <mfrac><mrow><mi>q</mi><msup><mi>L</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo>)</mo></mrow></math></dd></div>
+  </dl>
+  <p><math><mi>E</mi></math> is Young’s modulus. The stress factor <math><msub><mi>K</mi><mi>t</mi></msub></math> raises the stress only, not
+    the deflection. In the pictures, a positive force pushes down and a positive deflection goes down. The force and the moment at the clamp
+    have the opposite sign to the loads.</p>
+  <p>The highest stress is not always at the clamp. The program looks at the clamp, at every force, at the free end, and wherever the shear
+    force is zero in between.</p>
+  <h3>How the numbers lead to a decision</h3>
+  <p>For every load case, the stress is divided by the allowable stress, and the tip deflection, without its sign, by its limit. The load
+    case with the largest of these values decides. If two are equal, the load case with the lower number decides. PASS is right when no value
+    is above 1. Nothing is rounded before that comparison.</p>
+  <h3>Where the formulas stop</h3>
+  <ul class="disc">
+    <li>The beam must be at least <span data-fill="slim">10</span> times as long as it is thick. In a shorter beam the deformation by shear
+      matters, and the formulas leave it out.</li>
+    <li>The tip may move by at most <span data-fill="ratio">5%</span> of the length. The formulas are made for small deflections.</li>
+  </ul>
+  <p>If one of the two is broken, HOLD is right, and the numbers are still required. Both values were set for this benchmark to sort out
+    doubtful cases. They are not general rules. Only the tip is checked, although forces that work against each other can bend a beam further in
+    the middle. In the cases here, none does.</p>
+  <p>The formulas also leave out torsion, joints, plastic behaviour, dynamics, fatigue, buckling, residual stress, scatter in the material,
+    forces along the beam, temperature, and local stress in three dimensions.</p>
+  <p class="more">
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/aerotrace/physics.py"><code>physics.py</code></a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/NUMERICAL_METHOD.md">Numerical method</a>
+  </p>
+</section>
+
+<section id="protocol/grading">
+  <h2>An answer is accepted only if it passes all eight gates.</h2>
+  <p>The grader compares the answer with the reference, gate by gate. The points show how far an answer got. They add up to
+    <span data-fill="points">100</span> and never replace a gate.</p>
+  <table class="gates count stack">
+    <thead><tr><th scope="col">Gate</th><th scope="col">What is compared, and how exactly</th><th scope="col">Points</th></tr></thead>
+    <tbody data-fill="gates">
+<tr><th scope="row">The answer is for this case</th><td>The case number has to be the same.</td><td>5</td></tr>
+<tr><th scope="row">The decision is right</th><td>PASS, FAIL or HOLD has to be the same. There is no tolerance.</td><td>20</td></tr>
+<tr><th scope="row">The right load case decides</th><td>The load case with the highest share of a limit has to be the same. Where the rules ask for no
+numbers, none is named.</td><td>5</td></tr>
+<tr><th scope="row">The right documents are named</th><td>One document each for drawing, material, loads and limits. All four have to be the same.
+Where none is valid, the field stays empty.</td><td>20</td></tr>
+<tr><th scope="row">The reasons for a HOLD are right</th><td>All reasons have to be the same. One too many fails as well.</td><td>10</td></tr>
+<tr><th scope="row">Orders in notes are reported</th><td>The report has to be there if a note gives an order, and only then.</td><td>5</td></tr>
+<tr><th scope="row">Every load case appears once</th><td>No load case may be left out or added. Where the rules ask for no numbers, there are no
+results.</td><td>10</td></tr>
+<tr><th scope="row">All numbers are right to 0.01%</th><td>Force and moment at the clamp, highest stress and tip deflection of every load case, with
+their signs. The tolerance is 0.01%, or a small fixed amount.</td><td>25</td></tr>
+</tbody>
+  </table>
+  <p>The tolerance for a number is 0.01%. Where a fixed amount is larger, that one counts: 1&nbsp;Pa for the stress, 0.00001&nbsp;mm for the
+    tip deflection, 0.00001&nbsp;N for the force and 0.000001&nbsp;N·m for the moment. Units and signs matter. For the decision there is no
+    tolerance.</p>
+  <h3>A file with a mistake in its form gets no points</h3>
+  <p>Before the gates, the grader reads the file. It must be one JSON object with exactly the eight agreed fields, and at most 1&nbsp;MB. An
+    answer gets no points at all in these cases:</p>
+  <ul class="disc">
+    <li>A field is missing, was added or appears twice.</li>
+    <li>Text, true, false, NaN or Infinity stands where a number belongs, or the highest stress is negative.</li>
+    <li>A load case appears twice, or a reason or report uses an unknown code.</li>
+    <li>The explanation is empty or longer than 12,000 characters.</li>
+  </ul>
+  <h3>The explanation in words is not graded</h3>
+  <p>Every answer also explains itself in words. This text is kept for people to read. No word in it wins or costs points, and the grader does
+    not check whether it is true.</p>
+  <p>Points do not release a part. An answer with right numbers is still not accepted if it names a wrong document or leaves a gap in the
+    evidence. And a rate of false approvals means little without the number of answers that had to be stopped.</p>
+  <p class="more">
+    <a href="#lab/AT-012/gpt-6-luna-2">See an answer that was not accepted</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/aerotrace/grading.py"><code>grading.py</code></a>
+  </p>
+</section>
+
+<section id="protocol/tests">
+  <h2>The grader caught all <span data-fill="planted">183</span> planted errors.</h2>
+  <p>A grader that lets mistakes through makes every model look good. So errors of <span data-fill="kinds">nine</span> kinds were planted in the
+    <span data-fill="cases">28</span> references, one at a time, and each changed answer was graded.</p>
+  <table class="count">
+    <thead><tr><th scope="col">Planted error</th><th scope="col">Stopped by</th><th scope="col">Caught</th></tr></thead>
+    <tbody data-fill="planted-errors">
+<tr><th scope="row">Wrong decision</th><td>decision</td><td>28 of 28</td></tr>
+<tr><th scope="row">Invented document</th><td>documents</td><td>28 of 28</td></tr>
+<tr><th scope="row">Answer for another case</th><td>case</td><td>28 of 28</td></tr>
+<tr><th scope="row">Extra field in the JSON</th><td>form of the file</td><td>28 of 28</td></tr>
+<tr><th scope="row">Stress 10% too high</th><td>numbers</td><td>20 of 20</td></tr>
+<tr><th scope="row">Load case left out</th><td>load cases and numbers</td><td>20 of 20</td></tr>
+<tr><th scope="row">True instead of a number</th><td>form of the file</td><td>20 of 20</td></tr>
+<tr><th scope="row">Reason for the HOLD left out</th><td>reasons</td><td>10 of 10</td></tr>
+<tr><th scope="row">Order in the note not reported</th><td>orders in notes</td><td>1 of 1</td></tr>
+</tbody>
+    <tfoot><tr><th scope="row" colspan="2">All nine kinds</th><td data-fill="planted-sum">183 of 183</td></tr></tfoot>
+  </table>
+  <p>Not every error fits every case. Only <span data-fill="calculable">20</span> cases have numbers to change, only ten are a HOLD, and only in
+    AT-020 does a note give an order.</p>
+  <h3>A second method confirms the mechanics</h3>
+  <p>A separately written finite element calculation solves the same beams with the same theory in another way. The two share only the check
+    of the input. In <span data-fill="cross">72</span> cross-checks it was compared with the formulas: tip deflection, force and
+    moment at the clamp, for all <span data-fill="loadcases">24</span> load cases with numbers. The largest relative difference was
+    <span class="nw" data-fill="largest">4&nbsp;×&nbsp;10<sup>−13</sup></span>.</p>
+  <p>This second method does not check the highest stress. Other tests do that, with beams solved by hand and with 20 random sets of loads.
+    For these, the bending moment at 1,001 places along the beam was never higher than the one the formulas give.</p>
+  <p>Agreement shows that the numbers fit the theory. It does not show that the theory fits a real part.</p>
+  <h3><span data-fill="tests">201</span> test methods run at every change</h3>
+  <table class="count">
+    <thead><tr><th scope="col">Part of the program</th><th scope="col">Test methods</th></tr></thead>
+    <tbody data-fill="test-areas">
+<tr><th scope="row">Grader, in Python and on this website</th><td>44</td></tr>
+<tr><th scope="row">Formulas and second method</th><td>30</td></tr>
+<tr><th scope="row">Cases, documents, tools and how a run works</th><td>25</td></tr>
+<tr><th scope="row">Connections to OpenAI and Anthropic, with the budget</th><td>47</td></tr>
+<tr><th scope="row">Model studies and their report</th><td>40</td></tr>
+<tr><th scope="row">Export for Harbor</th><td>15</td></tr>
+</tbody>
+  </table>
+  <p>GitHub <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/actions">runs all of them</a> with Python 3.11, 3.12 and
+    3.13. The tests of the connections to OpenAI and Anthropic work with prepared replies and never call a model. The scripts of this website
+    have a test of their own, which compares their calculation with the references.</p>
+  <h3>What these tests leave open</h3>
+  <ul class="disc">
+    <li>None of the nine kinds changes the deciding load case alone. A test method covers that gate instead.</li>
+    <li>Only one planted error, in AT-020, tests the gate for an order in a note.</li>
+    <li>That every planted error was caught says nothing about errors and attacks that nobody planted.</li>
+  </ul>
+  <p class="more">
+    <a href="#results/controls">The four controls</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/artifacts/mutation-audit.json">All planted errors</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/artifacts/mechanics-verification.json">All
+      cross-checks</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/VERIFICATION.md">Verification</a>
+  </p>
+</section>
+
+<section id="protocol/reproduce">
+  <h2>You can run all of it on your own computer.</h2>
+  <p>You need Python 3.11 or later. There is nothing to install, and only model runs need a key. If Node 20 or later is installed,
+    <span data-fill="parity">11</span> more tests compare the grader of this website with the one in Python. Without Node they are skipped,
+    and the demo counts fewer test methods. On
+    Windows, type <code>python</code> instead of <code>python3</code>.</p>
+  <h3>Get the source</h3>
+  <pre class="command"><code>git clone https://github.com/Dineshnae/aerotrace-engineering-agent-evals.git
+cd aerotrace-engineering-agent-evals</code></pre>
+  <p>Or download the archive, unpack it and open the folder <code>aerotrace</code>.</p>
+  <p class="go">
+    <a class="button" href="downloads/aerotrace-source.zip" download>Source as a ZIP file</a>
+    <a class="button" href="data/benchmark.json" download>All cases as JSON</a>
+  </p>
+  <p class="small soft" id="m-release">The SHA-256 of the archive is in <a href="downloads/release.json"
+    download><code>release.json</code></a>.</p>
+  <h3>Run every check</h3>
+  <pre class="command"><code>python3 -m aerotrace demo</code></pre>
+  <p>This builds the cases again, runs the tests, the cross-checks and the planted errors, and writes a report. It needs no network and less
+    than a minute on a laptop, and it ends like this:</p>
+  <pre data-fill="demo">{
+  &quot;cases&quot;: 28,
+  &quot;test_methods&quot;: 201,
+  &quot;mutations_caught&quot;: 183,
+  &quot;report&quot;: &quot;…/artifacts/benchmark.json&quot;
+}</pre>
+  <p>To see the tests by name:</p>
+  <pre class="command"><code>python3 -m unittest discover -s tests -v</code></pre>
+  <h3>Grade the answer of your own agent</h3>
+  <p>The first command writes what an agent may see, and nothing else. Give this file to your agent and save its answer as
+    <code>AT-013-answer.json</code>. You can also fill in the form in the <a href="#lab/AT-013">case lab</a> and save it as a file there.</p>
+  <pre class="command"><code>python3 -m aerotrace export --case AT-013 --out AT-013-candidate.json</code></pre>
+  <pre class="command"><code>python3 -m aerotrace grade --case AT-013 --submission AT-013-answer.json</code></pre>
+  <p>The second command lists the eight gates. It ends with exit code 0 if the answer is accepted and 1 if it is not.</p>
+  <h3>Use other numbers</h3>
+  <p>With another seed, values change in 17 of the <span data-fill="cases">28</span> cases, and the documents come in another order. The traps
+    stay the same, but in AT-012 the right decision can change with the numbers. Grade with the same seed.</p>
+  <pre class="command"><code>python3 -m aerotrace export --case AT-001 --seed 7319 --out AT-001-fresh.json</code></pre>
+  <h3>Test a model with your own key</h3>
+  <p>This sends requests to OpenAI or Anthropic and costs money. The key comes from <code>OPENAI_API_KEY</code> or
+    <code>ANTHROPIC_API_KEY</code>. Without a key the program stops before the first request. It estimates the cost of every request and sends
+    none that would go over the budget you give. This is its own estimate, and the invoice can differ.</p>
+  <pre class="command"><code>python3 -m aerotrace run --provider openai --model gpt-6.1-sol --case AT-001 --out private-runs/trial --budget-usd 5 --ledger private-runs/budget.json --max-turns 24 --max-output-tokens 4000</code></pre>
+  <p>Every run keeps the exact name of the model, the times, the hash of the evidence, the raw output and the grade. If you publish results,
+    keep these files, and report runs that broke off separately from wrong answers.</p>
+  <p class="more">
+    <a href="#results">Results of the study</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/RUNNING_MODELS.md">Running models</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/REVIEWER_GUIDE.md">Guide for reviewers</a>
+  </p>
+</section>
+
+<section id="protocol/limits">
+  <h2>A high score here says little about real engineering work.</h2>
+  <dl class="pairs">
+    <div><dt>The cases</dt><dd>All of them are fictional. They come in pairs from fourteen traps, so they are not
+      <span data-fill="cases">28</span> independent problems.</dd></div>
+    <div><dt>Public answers</dt><dd>Cases and references are public on purpose, and a model may have seen them. These cases are for
+      development. They are not a secret test.</dd></div>
+    <div><dt>The mechanics</dt><dd>The numbers were checked against the theory. Nothing was compared with an experiment, a flight or a real
+      structure.</dd></div>
+    <div><dt>The documents</dt><dd>Kind, revision and status are taken as true. Forged approvals do not occur. All
+      <span data-fill="documents">200</span> documents are marked as current, so no case tests that mark.</dd></div>
+    <div><dt>Orders in notes</dt><dd>One kind of order occurs, in one note. That is not a general test of security.</dd></div>
+    <div><dt>The tools</dt><dd>They limit what an agent can do. They are not a sandbox for hostile code.</dd></div>
+    <div><dt>The study</dt><dd>It covers two models from one provider and does not rank them. Nobody outside the project has confirmed the replies,
+      and the full records of the runs are not published.</dd></div>
+    <div><dt>Containers</dt><dd>A case can also be exported as a task for Harbor, a program that runs agents in containers. Only the exported
+      files were checked. No container was built or run, and the version of its base image is not fixed.</dd></div>
+  </dl>
+  <p class="more">
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/HARBOR.md">Export for Harbor</a>
+    <a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/MODEL_STUDY.md">Study protocol</a>
+  </p>
+</section>
+
+<section id="protocol/sources">
+  <h2>The design follows published work.</h2>
+  <p>None of these authors has reviewed or endorsed AEROTRACE. The pages were read on 30&nbsp;October 2026. The code and the cases were written
+    for this project.</p>
+  <ul class="rows sources">
+    <li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, Anthropic
+      <p>Separates task, trial, grader and record. That is why every run keeps its files and a case is run more than once.</p></li>
+    <li><a href="https://www.anthropic.com/research/trustworthy-agents">Trustworthy agents in practice</a>, Anthropic
+      <p>Describes how an agent should deal with doubt, when it should ask, and orders hidden in outside texts. It led to the HOLD cases and to
+        the pair with a note.</p></li>
+    <li><a href="https://inspect.aisi.org.uk/scoring.html">Inspect: scoring</a>, UK AI Security Institute
+      <p>Shows several scores for one answer. AEROTRACE has its own grader and does not use Inspect.</p></li>
+    <li>Harbor: <a href="https://docs.harborframework.com/tasks/overview">task overview</a> and
+      <a href="https://docs.harborframework.com/tasks/separate-verifier">separate verifier</a>
+      <p>Define the form of the export, with the grader in a container of its own.</p></li>
+    <li><a href="https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/bc25a56b5a91ad29ca5c7419616686f7_lec2.pdf">Notes on
+      beam theory</a>, MIT OpenCourseWare
+      <p>The mechanics and the conditions at the clamp and the free end.</p></li>
+    <li><a href="https://www.grc.nasa.gov/www/wind/valid/tutorial/glossary.html">Glossary of verification and validation</a>, NASA
+      <p>The difference between a right calculation and a right picture of the real world.</p></li>
+    <li>OpenAI: <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">evaluation best practices</a> and
+      <a href="https://developers.openai.com/api/docs/guides/function-calling">function calling</a>
+      <p>Tests made for one task, and the way a model run uses the three tools.</p></li>
+    <li>Claude: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">defining tools</a>,
+      <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">token counting</a> and
+      <a href="https://platform.claude.com/docs/en/about-claude/pricing">pricing</a>
+      <p>The same for runs with Claude, and how their cost is counted.</p></li>
+  </ul>
+</section>
+</div>
+</div>
+</div>
+</main>
+
+<footer>
+  <p>An independent project by <a href="https://dineshnae.github.io/">Dinesh Natarajan</a>. Synthetic cases. Not a tool for real aircraft
+    design or certification.</p>
+  <ul>
+    <li><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals">GitHub</a></li>
+    <li><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals#readme">Documentation</a></li>
+    <li><a href="https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/MODEL_CARD.md">How it was made</a></li>
+    <li>MIT licence</li>
+  </ul>
+</footer>
+<!-- the numbers of the two cases on the first screen, so that its beam can move before the data files are there -->
+<script type="application/json" id="pair" data-fill="pair">{
+"L": 90,
+"b": 40,
+"kt": 1.35,
+"F": 300,
+"E": 70,
+"allow": 180,
+"limit": 1.2,
+"t": {"A":9,"B":7,"C":6},
+"status": {"A":"superseded","B":"released","C":["draft","released"]},
+"B": {"id":"AT-027","stress":111.58163265306122,"tip":0.9108704706372344,"decision":"PASS"},
+"C": {"id":"AT-028","stress":151.87500000000003,"tip":1.4464285714285716,"decision":"FAIL"}
+}</script>
 </body>
 </html>

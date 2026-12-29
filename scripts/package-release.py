@@ -12,8 +12,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = {"README.md", "LICENSE", "pyproject.toml", ".gitattributes", ".gitignore", "SPEC.md"}
 TOP_DIRS = {"aerotrace", "tests", "scripts", "docs", ".github"}
-SITE_FILES = {"index.html", "styles.css", "app.js", "grade-browser.js"}
-ASSET_SUFFIXES = {".svg", ".png", ".webp", ".avif", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2"}
+SITE_FILES = {"index.html", "styles.css", "core.js", "draw.js", "app.js", "results.js", "method.js", "grade-browser.js"}
+# The licence of the font is a .txt file and has to travel with the font.
+ASSET_SUFFIXES = {".svg", ".png", ".webp", ".avif", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".txt"}
 ARTIFACTS = {"benchmark.json", "mechanics-verification.json", "mutation-audit.json", "test-results.json", "browser-grader-parity.json"}
 
 
@@ -43,7 +44,8 @@ def main():
     # This copy lives one directory below the site root. Keep relative links
     # valid there while preserving repository-relative links in the source README.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    (docs / "README.md").write_text(readme.replace("](docs/", "]("), encoding="utf-8", newline="\n")
+    readme = readme.replace("](docs/", "](").replace("](site/dist/", "](../")
+    (docs / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     for path in (ROOT / "docs").glob("*.md"):
         shutil.copy2(path, docs / path.name)
     out = ROOT.parent / "aerotrace-source.zip"

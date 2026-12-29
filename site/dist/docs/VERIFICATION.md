@@ -32,6 +32,22 @@ for check totals so a later code change cannot leave a hard-coded test count
 masquerading as current evidence. Public references and correlated case pairs
 make this a development suite, not a hidden independent test set.
 
+## The website
+
+`scripts/prerender-page.mjs` writes the numbers, tables and still pictures of the
+page from the public data, the reports in `artifacts/` and the tests. Two commands
+check the page. Both need Node.js 20 or later and no package:
+
+```sh
+node scripts/prerender-page.mjs check
+node --test tests/page.test.mjs
+```
+
+The first fails if the page is not up to date, or if one of its sentences about the
+data is no longer true. The second runs the page's own calculation, form and grader
+on all 28 cases, the planted errors, the four controls and the 168 answers of the
+study. Neither opens a browser.
+
 ## Release integrity
 
 `scripts/package-release.py` creates `../aerotrace-source.zip`, copies it into
@@ -51,7 +67,7 @@ core benchmark. Optional editable installation uses the setuptools build backend
   tracing and budget behavior; they do not establish live API compatibility or
   measured model capability. A live study must preserve its manifest and traces.
 - GitHub Actions runs the whole offline verification on Python 3.11, 3.12 and
-  3.13 with every push.
+  3.13 with every push, and the two checks of the website with Node 22.
 - Docker builds and end-to-end Harbor execution were not available in the
   authoring environment. See [Harbor verification](HARBOR.md).
 - Numerical agreement verifies this declared mathematical implementation. It is

@@ -1,438 +1,918 @@
-/* AEROTRACE public case lab. Buildless, dependency-free, and local-first. */
+/* AEROTRACE page, file 3 of 5: the start page, the case lab and the addresses.
+
+   #overview   #lab   #lab/<case>   #lab/<case>/<who>   #results   #results/<part>   #protocol   #protocol/<part>
+
+   <who> says whose answer the lab opens, for example #lab/AT-012/gpt-6-luna-2:
+     own                 the visitor's own answer, the same as no <who>
+     reference           the reference
+     <model>-<run>       one of the 168 answers of the study
+     luna                short for the answer of gpt-6-luna that was not accepted, only in AT-012 and AT-017
+     control-0 to -2     a control with a mistake: Latest revision wins, Root-only stress, Always withhold
+     plant-<kind>        the reference with one planted error; <kind> is a key of PLANTS in core.js
+
+   Aero.cases is a promise of benchmark.json. Aero.ready is a promise of { data, study }, after the check of the study file.
+   results.js and method.js come after this file. The router calls Results.show(part) and Method.show(part). */
 (() => {
   'use strict';
+  const { Aero, Draw, AerotraceGrader: Grader } = globalThis;
+  const { esc, fmt, fixed, percent, word, nb, familyOf, KINDS, KIND, FIELDS, GATES, PLANTS } = Aero, { MARK } = Draw;
+  const REPORT = 'https://github.com/Dineshnae/aerotrace-engineering-agent-evals/blob/main/docs/LIVE_RESULTS.md';
 
-  const $ = selector => document.querySelector(selector);
-  const $$ = selector => [...document.querySelectorAll(selector)];
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const human = value => String(value).replace(/_/g, ' ').replace(/^./, char => char.toUpperCase());
-  const trialReason = value => value === 'submission_received_ungraded' ? 'JSON submission received' : human(value);
-  function trialFailureNote(trial) {
-    if (!trial.graded || trial.strict_pass || !Array.isArray(trial.checks)) return '';
-    const names=trial.checks.filter(check=>check && check.passed===false && typeof check.id==='string').map(check=>human(check.id));
-    return names.length?`<span class="trial-reason">Failed checks: ${escape(names.join(', '))}</span>`:'';
-  }
-  const json = value => JSON.stringify(value, null, 2);
-  const percent = value => Number.isFinite(value) ? `${(value * 100).toFixed(value === 0 || value === 1 ? 0 : 1)}%` : '—';
-  const number = (value, digits = 3) => Number.isFinite(value) ? value.toLocaleString('en-US', {maximumFractionDigits:digits}) : '—';
-  const numberExact = value => Number.isFinite(value) ? value.toPrecision(9).replace(/(\.\d*?[1-9])0+(?=e|$)|\.0+(?=e|$)/, '$1') : '—';
-  const badge = value => `<span class="decision ${['PASS','FAIL','HOLD'].includes(value) ? value.toLowerCase() : 'unknown'}">${escape(value || 'UNREVEALED')}</span>`;
-  const kinds = {deterministic_control:'Deterministic control',grader_mutation_test:'Grader mutation test',model_run:'Recorded model run'};
-  const state = {data:null,study:null,studyState:'loading',view:'',caseId:null,documentId:null,tab:'evidence',revealed:false,loadId:null,control:0,resultRun:0,query:'',family:'all',decision:'all',drafts:new Map(),grades:new Map(),documentRaw:false};
-  let toastTimer;
+  /* ---- small helpers, for results.js and method.js too ---- */
 
-  function toast(message) {
-    $('#toast').textContent = message;
-    $('#toast').hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 3500);
-  }
-
-  function download(value, name) {
-    const url = URL.createObjectURL(new Blob([typeof value === 'string' ? value : json(value)], {type:'application/json;charset=utf-8'}));
-    const link = document.createElement('a');
-    link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast(`Downloaded ${name}`);
-  }
-
-  async function copy(text, button) {
+  const $ = (id) => document.getElementById(id), all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const widthOf = (box) => Math.floor(box.clientWidth);
+  // marks one link of several as the one that is open
+  const current = (a, on, word = 'page') => (on ? a.setAttribute('aria-current', word) : a.removeAttribute('aria-current'));
+  // copies a text and says so on the button. Where the browser does not allow it, the text is selected where it is shown
+  async function copy(text, button, shown) {
+    const label = (button.dataset.label ??= button.textContent);
+    let word = 'Copied';
     try {
       await navigator.clipboard.writeText(text);
-      toast('Copied to clipboard');
-      if (button) { const label = button.textContent; button.textContent = 'Copied'; setTimeout(() => { if (button.isConnected) button.textContent = label; }, 1600); }
-    } catch (_) { toast('Clipboard unavailable. Select the displayed text to copy it.'); }
-  }
-
-  const currentCase = () => state.data.cases.find(item => item.id === state.caseId) || state.data.cases[0];
-  const filteredCases = () => state.data.cases.filter(item =>
-    (state.family === 'all' || item.family === state.family) &&
-    (state.decision === 'all' || item.expected.decision === state.decision) &&
-    `${item.id} ${item.title} ${human(item.family)} ${item.challenge} ${item.documents.map(doc=>`${doc.id} ${doc.title}`).join(' ')}`.toLowerCase().includes(state.query.toLowerCase().trim()));
-
-  function selectCase(id) {
-    if (!state.data.cases.some(item => item.id === id)) return;
-    if (state.caseId !== id) {
-      state.caseId = id; state.documentId = null; state.loadId = null; state.documentRaw = false;
+    } catch {
+      if (shown.select) shown.select(); else getSelection().selectAllChildren(shown);
+      word = 'Selected';
     }
-    renderCaseList(); renderCase();
+    button.textContent = word;
+    setTimeout(() => { button.textContent = label; }, 1500);
   }
-
-  function route() {
-    if (!state.data) return;
-    const parts = location.hash.slice(1).split('/');
-    const view = ['overview','lab','results','protocol'].includes(parts[0]) ? parts[0] : 'overview';
-    const changed = state.view !== view;
-    state.view = view;
-    $$('.view').forEach(section => { section.hidden = section.id !== `view-${view}`; });
-    $$('[data-nav]').forEach(link => { if (link.dataset.nav === view) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current'); });
-    document.title = `AEROTRACE — ${{overview:'Evidence before approval',lab:'Case lab',results:'Results & provenance',protocol:'Method & reproducibility'}[view]}`;
-    if (view === 'lab') selectCase(parts[1] || state.caseId || state.data.cases[0].id);
-    if (view === 'results' && /^\d+$/.test(parts[1] || '') && state.data.baselines[Number(parts[1])]) {
-      state.resultRun = Number(parts[1]); renderRunDetail();
-    }
-    if (changed) window.scrollTo({top:0,behavior:'instant'});
-    if (view === 'protocol' && ['scope','architecture','grading','reproduce','sources'].includes(parts[1])) {
-      requestAnimationFrame(() => document.getElementById(parts[1]).scrollIntoView({behavior:'smooth',block:'start'}));
-    }
+  // the focus goes where the page goes, so that the Tab key and a screen reader go on from there
+  function focusOn(heading) {
+    if (heading.tabIndex < 0) heading.tabIndex = -1;   // without this a heading takes no focus
+    heading.focus({ preventScroll: true });
   }
-
-  function renderOverview() {
-    const {summary,validation,meta,cases} = state.data;
-    $$('[data-version]').forEach(node => { node.textContent = `V${meta.version}`; });
-    $('#overview-stats').innerHTML = [[summary.cases,'Synthetic review cases'],[summary.families,'Challenge families'],[summary.documents,'Evidence documents'],[Object.keys(summary.decisions).length,'Decision outcomes']]
-      .map(([value,label])=>`<div class="stat"><span class="stat-value">${escape(value)}</span><span class="stat-label">${label}</span></div>`).join('');
-    $('#featured-cases').innerHTML = ['AT-001','AT-013','AT-019'].map(id => cases.find(item=>item.id===id)).filter(Boolean).map(item=>
-      `<a class="featured-case" href="#lab/${escape(item.id)}"><span class="case-id">${escape(item.id)} / ${escape(human(item.family).toUpperCase())}</span><h3>${escape(item.title.replace(/ \/ [AB]$/,''))}</h3><p>${escape(item.challenge)}</p><span class="feature-arrow" aria-hidden="true">↗</span></a>`).join('');
-    $('#model-status-overview').textContent = modelStatus();
-    $('#validation-overview').innerHTML = `<div class="validation-row"><strong>${escape(validation.test_count)}</strong><span>Executable test methods<br>${validation.passed ? 'All passed in the published build' : 'See report for failures'}</span></div>
-      <div class="validation-row"><strong>${escape(validation.mechanics_checks ?? summary.checks.mechanics_cross_checks)}</strong><span>Mechanics cross-checks<br>Within the same beam theory</span></div>
-      <div class="validation-row"><strong>${escape(validation.mutation_caught)}<small>/${escape(validation.mutation_total)}</small></strong><span>Injected faults detected<br>Grader mutation trials</span></div><p class="validation-caption">${escape(validation.description)}</p>`;
-    $('#source-list').innerHTML = state.data.sources.map((source,index)=>`<a class="source-item" href="${escape(source.url)}" target="_blank" rel="noopener noreferrer"><span>${String(index+1).padStart(2,'0')}</span><div><h3>${escape(source.title)}</h3><p>${escape(source.note)}</p></div><span aria-hidden="true">↗</span></a>`).join('');
-    $('#family-filter').innerHTML = '<option value="all">All families</option>' + [...new Set(cases.map(item=>item.family))].map(family=>`<option value="${escape(family)}">${escape(human(family))}</option>`).join('');
+  function goTo(part) {   // to a part of the page
+    focusOn(part.querySelector('summary, h2, h3'));
+    part.scrollIntoView();
   }
-
-  function renderCaseList() {
-    const cases = filteredCases();
-    $('#case-count').textContent = `${cases.length} / ${state.data.cases.length}`;
-    $('#case-list').innerHTML = cases.length ? cases.map(item=>`<button class="case-option ${state.caseId===item.id ? 'active' : ''}" type="button" data-case="${escape(item.id)}" ${state.caseId===item.id ? 'aria-current="true"' : ''}><span class="case-option-line"><span class="case-option-id">${escape(item.id)}</span>${state.revealed ? badge(item.expected.decision) : `<span class="register-doc-count">${item.documents.length} DOCS</span>`}</span><span class="case-option-title">${escape(item.title)}</span><span class="case-option-family">${escape(human(item.family))}</span></button>`).join('') : '<div class="empty-state"><strong>No matching cases</strong><p>Try another phrase or clear the filters.</p><button class="text-link" type="button" data-action="clear-filters">Clear filters →</button></div>';
+  // on a phone the rows of some tables become small grids (.stack in styles.css). Some browsers then forget that it is a table
+  const ROLES = {
+    'thead, tbody': 'rowgroup', tr: 'row', td: 'cell', 'th[scope=col]': 'columnheader', 'th[scope=row]': 'rowheader',
+  };
+  function nameRoles(table) {
+    table.setAttribute('role', 'table');
+    for (const [selector, role] of Object.entries(ROLES)) for (const part of all(selector, table)) part.setAttribute('role', role);
   }
+  all('.stack').forEach(nameRoles);
+  globalThis.Page = { $, all, current, copy, goTo, nameRoles };
 
-  function renderCase() {
-    const item = currentCase();
-    if (!state.documentId || !item.documents.some(doc=>doc.id===state.documentId)) state.documentId = item.documents.find(doc=>doc.kind==='geometry')?.id || item.documents[0]?.id;
-    if (!state.loadId || !item.inputs?.loads.some(load=>load.id===state.loadId)) state.loadId = item.physics?.governing_load_case || item.inputs?.loads[0]?.id || null;
-    const index = state.data.cases.indexOf(item);
-    $('#case-workspace').innerHTML = `<div class="case-header"><div><div class="case-meta"><span>${escape(item.id)}</span><span>${escape(human(item.family).toUpperCase())}</span><span>${item.documents.length} DOCUMENTS</span></div><h2>${escape(item.title)}</h2></div><div class="case-header-controls"><button class="icon-button" data-step="-1" type="button" aria-label="Previous case" ${index===0?'disabled':''}>←</button><button class="icon-button" data-step="1" type="button" aria-label="Next case" ${index===state.data.cases.length-1?'disabled':''}>→</button><button class="icon-button" data-action="download-case" type="button" aria-label="Download this case including its public reference" title="Download case with public reference">↓</button></div></div>
-      <div class="case-brief"><p>${escape(item.challenge)}</p><label class="reveal-toggle"><input type="checkbox" id="reference-reveal" ${state.revealed?'checked':''}> Reveal reference</label></div>
-      <div class="case-overview"><div class="beam-panel" id="beam-panel">${renderBeam(item)}</div><div class="decision-panel">${renderDecision(item)}</div></div>
-      <div class="case-tabs" role="tablist" aria-label="Case inspection"><button class="case-tab" id="tab-evidence" role="tab" data-tab="evidence" aria-controls="case-pane" aria-selected="${state.tab==='evidence'}" tabindex="${state.tab==='evidence'?0:-1}">Evidence <span class="tab-count">${item.documents.length}</span></button><button class="case-tab" id="tab-reference" role="tab" data-tab="reference" aria-controls="case-pane" aria-selected="${state.tab==='reference'}" tabindex="${state.tab==='reference'?0:-1}">Reference & controls</button><button class="case-tab" id="tab-playground" role="tab" data-tab="playground" aria-controls="case-pane" aria-selected="${state.tab==='playground'}" tabindex="${state.tab==='playground'?0:-1}">Try the grader</button><button class="case-tab" id="tab-instructions" role="tab" data-tab="instructions" aria-controls="case-pane" aria-selected="${state.tab==='instructions'}" tabindex="${state.tab==='instructions'?0:-1}">Task instructions</button></div>
-      <div class="case-pane" id="case-pane" role="tabpanel" aria-labelledby="tab-${state.tab}" tabindex="0"></div><div class="case-foot"><span>${escape(item.split.toUpperCase())} · SEED ${escape(item.seed)} · SYNTHETIC</span><span class="hash" title="${escape(item.evidence_hash)}">EVIDENCE SHA256 ${escape(item.evidence_hash)}</span></div>`;
-    renderPane();
+  // buttons of which one is chosen; `list` holds pairs of value and words
+  const choice = (name, list, on) => list.map(([value, words]) => `<label><input type="radio" name="${name}" value="${esc(value)}"`
+    + `${value === on ? ' checked' : ''}><span>${esc(words)}</span></label>`).join('');
+
+  /* ---- first screen: drawn from the two cases inside the page, so it does not wait for the data ---- */
+
+  const pair = JSON.parse($('pair').textContent), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let counts = 'B', thickness = pair.t.B, turn = 0;   // the drawing that counts, the thickness in the picture
+
+  function drawScene(fade) {
+    const W = widthOf($('scene')), margin = parseFloat(getComputedStyle($('top').firstElementChild).paddingLeft);
+    if (!W) return;
+    $('scene').innerHTML = Draw.scene(W, margin, pair, thickness, fade);
+    $('scale').textContent = nb(Draw.sceneNote(W, pair));
   }
-
-  function renderDecision(item) {
-    if (!state.revealed) return `<div class="decision-top">${badge(null)}<small>REFERENCE DECISION</small></div><p>Read the source documents and decide what this evidence supports. Reveal the reference when you’re ready to compare.</p><button class="text-link reveal-cta" type="button" data-action="reveal">Reveal decision & mechanics <span aria-hidden="true">→</span></button>`;
-    const expected = item.expected;
-    const description = expected.decision === 'PASS' ? 'The selected evidence supports every requirement within the stated beam model.' : expected.decision === 'FAIL' ? 'The model is applicable, but at least one demand exceeds its stated limit.' : item.physics ? 'Calculations are available, but a model-validity gate prevents a justified PASS or FAIL.' : 'Required evidence is unresolved or the boundary condition is unsupported. No numerical release is justified.';
-    const physics = item.physics?.cases.find(load=>load.id===state.loadId);
-    return `<div class="decision-top">${badge(expected.decision)}<small>PUBLISHED REFERENCE</small></div><p>${description}</p>${expected.blockers.length ? `<div class="case-blockers">${expected.blockers.map(blocker=>`<span class="tag warning">${escape(human(blocker))}</span>`).join('')}</div>` : ''}${physics ? `<div class="utilization">${[['Stress',physics.stress_utilization],['Deflection',physics.deflection_utilization]].map(([label,value])=>`<div class="utilization-line"><span>${label} utilisation</span><strong>${percent(value)}</strong></div><div class="utilization-track" title="100% is the requirement limit"><span class="${value>1?'over':''}" style="width:${Math.max(0,Math.min(value/1.5*100,100))}%"></span></div>`).join('')}<p class="scale-note">${escape(state.loadId)} · tick marks the 100% limit</p></div>` : ''}`;
+  function describeScene() {
+    const right = pair[counts];
+    $('readout').innerHTML = [
+      `Drawing ${counts} counts, and the right decision is ${right.decision}.`,
+      `The tip moves down by ${fixed(right.tip, 3)} mm, and ${fmt(pair.limit)} mm is allowed.`,
+      `The stress reaches ${fixed(right.stress, 1)} MPa, and ${fmt(pair.allow)} MPa is allowed.`,
+    ].map((t) => `<span>${esc(nb(t))}</span>`).join(' ');
+    $('open-pair').href = `#lab/${right.id}`;
+    $('open-pair').textContent = `Open case ${right.id}`;
   }
-
-  function renderBeam(item) {
-    const inputs = state.revealed ? item.inputs : null;
-    const load = inputs?.loads.find(load=>load.id===state.loadId);
-    const L = inputs?.geometry.length_m || .1;
-    const x = position => 65+Math.max(0,Math.min(position/L,1))*300;
-    let arrows = '';
-    if (load) {
-      arrows = load.points.map((point,i)=>{
-        const px = x(point.position_m), positive = point.force_n >= 0, start = positive?28:137, end=positive?77:91;
-        return `<line x1="${px}" y1="${start}" x2="${px}" y2="${end}" stroke="#b45339" stroke-width="1.7" marker-end="url(#beam-arrow)"/><text x="${Math.min(390,Math.max(33,px))}" y="${positive?19:152}" text-anchor="middle" class="beam-label">${number(point.force_n,2)} N</text>`;
-      }).join('');
-      if (load.distributed_n_per_m !== 0) {
-        const positive=load.distributed_n_per_m>0, start=positive?44:121,end=positive?76:94;
-        arrows += `<path d="M78 ${start}H350" fill="none" stroke="#6f8a84" stroke-width="1"/>` + [85,130,175,220,265,310,350].map(px=>`<path d="M${px} ${start}V${end}" stroke="#6f8a84" fill="none" marker-end="url(#beam-q-arrow)"/>`).join('');
-        arrows += `<text x="210" y="${positive?36:136}" class="beam-label muted" text-anchor="middle">q = ${number(load.distributed_n_per_m,2)} N/m</text>`;
-      }
-    } else if (!state.revealed) arrows = '<path d="M365 25V77" stroke="#b45339" stroke-width="1.7" marker-end="url(#beam-arrow)"/><text x="376" y="39" class="beam-label">F</text>';
-    const title = inputs ? `${state.loadId} — selected reference inputs` : state.revealed ? 'Incomplete or unsupported input model' : 'Illustrative cantilever — reference hidden';
-    return `<div class="panel-microhead"><span>${inputs?'REFERENCE-DERIVED LOAD DIAGRAM':'REVIEW MODEL / SCHEMATIC'}</span>${inputs?.loads.length>1?`<select class="diagram-load-select" id="diagram-load" aria-label="Diagram load case">${inputs.loads.map(load=>`<option value="${escape(load.id)}" ${load.id===state.loadId?'selected':''}>${escape(load.id)}</option>`).join('')}</select>`:''}</div>
-      <svg class="beam-svg" viewBox="0 0 440 180" role="img" aria-label="${escape(title)}"><defs><pattern id="beam-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V7" stroke="#6f8a84" stroke-width="1"/></pattern><marker id="beam-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#b45339"/></marker><marker id="beam-q-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5Z" fill="#6f8a84"/></marker></defs><path d="M40 51H64V118H40Z" fill="url(#beam-hatch)"/><path d="M65 49V120" fill="none" stroke="#255c5d" stroke-width="2"/><rect x="66" y="80" width="300" height="10" fill="#bed0c3" stroke="#255c5d"/><path d="M66 85H382" stroke="#6f8a84" stroke-dasharray="4 4"/>${arrows}<path d="M65 157V168M65 163H365M365 157V168" fill="none" stroke="#6f8a84"/><text x="215" y="177" text-anchor="middle" class="beam-label muted">${inputs?`L = ${number(L*1000,3)} mm`:'L — fixed-free idealisation'}</text>${inputs?`<text x="84" y="110" class="beam-label muted">b × t = ${number(inputs.geometry.width_m*1000,3)} × ${number(inputs.geometry.thickness_m*1000,3)} mm</text>`:''}</svg><p class="beam-caption">${inputs?'Positive point loads act downward. Diagram is schematic; values use the selected reference inputs.':state.revealed?'No resolved model is plotted. Inspect the blockers and source documents.':'Illustration only. Reveal the reference to inspect resolved dimensions and loads.'}</p>`;
-  }
-
-  function renderPane() {
-    const item = currentCase();
-    const pane = $('#case-pane');
-    pane.setAttribute('aria-labelledby',`tab-${state.tab}`);
-    if (state.tab === 'evidence') {
-      pane.innerHTML = `<div class="evidence-layout"><div class="document-list" aria-label="Evidence documents">${item.documents.map(doc=>`<button class="document-button ${doc.id===state.documentId?'active':''}" type="button" data-document="${escape(doc.id)}" ${doc.id===state.documentId?'aria-current="true"':''}><strong>${escape(doc.id)}${state.revealed && Object.values(item.expected.evidence).includes(doc.id)?'<i aria-label="Selected by reference">✓</i>':''}</strong><small>${escape(doc.title)}</small><span class="doc-status">REV ${escape(doc.revision)} · ${escape(doc.status)}</span></button>`).join('')}</div><article class="document-reader" id="document-reader">${renderDocument(item)}</article></div>`;
-    } else if (state.tab === 'reference') {
-      pane.innerHTML = state.revealed ? renderReference(item) : `<div class="reference-gate"><span class="gate-mark" aria-hidden="true">↗</span><h3>Make your own call first.</h3><p>The published reference includes the evidence map, numerical results and control diagnostics. It is available for every public case.</p><button type="button" class="button button-primary" data-action="reveal">Reveal reference <span aria-hidden="true">→</span></button></div>`;
-    } else if (state.tab === 'instructions') {
-      pane.innerHTML = `<div class="pane-toolbar"><p>The exact candidate-facing task, source policy, output contract and grading tolerances.</p><button class="button button-secondary button-small" type="button" data-action="copy-instructions">Copy task <span aria-hidden="true">⧉</span></button></div><pre class="instructions-panel">${escape(item.instructions)}</pre>`;
-    } else if (state.tab === 'playground') {
-      const draft = state.drafts.get(item.id) ?? '';
-      pane.innerHTML = `<p class="playground-description">Edit a structured submission and run the published checks in your browser. <strong>Load example</strong> copies the reference; <strong>Inject mistake</strong> changes its decision. This is a grader demonstration, not an AI run.</p><div class="playground-actions"><button class="button button-secondary button-small" type="button" data-action="load-example">Load example <span aria-hidden="true">↙</span></button><button class="button button-secondary button-small" type="button" data-action="inject-mistake">Inject mistake <span aria-hidden="true">±</span></button><button class="button button-secondary button-small" type="button" data-action="download-submission">Download JSON <span aria-hidden="true">↓</span></button></div><label class="sr-only" for="submission-json">Candidate submission JSON for ${escape(item.id)}</label><textarea class="playground-input" id="submission-json" spellcheck="false" placeholder="Paste your submission JSON here, or load the published example.">${escape(draft)}</textarea><div class="playground-run"><button class="button button-primary" type="button" data-action="grade">Grade submission <span aria-hidden="true">→</span></button><p>Runs locally · No model request · No uploaded content<br>Strict success requires every mandatory gate.</p></div><div class="playground-result" id="playground-result" aria-live="polite">${state.grades.has(item.id)?renderGrade(state.grades.get(item.id)):''}</div>`;
-    }
-  }
-
-  function documentContent(content) {
-    if (typeof content === 'string') return `<p class="document-body-text">${escape(content)}</p>`;
-    if (content === null || typeof content !== 'object') return `<span>${escape(content)}</span>`;
-    if (Array.isArray(content)) return content.map((value,index)=>`<div class="doc-load"><h4>${escape(value.id || `Item ${index+1}`)}</h4>${documentContent(value)}</div>`).join('');
-    return `<dl class="doc-data">${Object.entries(content).map(([key,value])=>{
-      if (value !== null && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value,'value')) return `<div class="doc-data-row"><dt>${escape(human(key))}</dt><dd>${escape(value.value)} <span class="value-unit">${escape(value.unit || 'unit not supplied')}</span></dd></div>`;
-      if (value !== null && typeof value === 'object') return `<div class="doc-nested"><dt><h4>${escape(human(key))}</h4></dt><dd>${documentContent(value)}</dd></div>`;
-      return `<div class="doc-data-row"><dt>${escape(human(key))}</dt><dd>${escape(value ?? 'Not supplied')}</dd></div>`;
-    }).join('')}</dl>`;
-  }
-
-  function renderDocument(item) {
-    const doc = item.documents.find(doc=>doc.id===state.documentId);
-    if (!doc) return '<p>No document selected.</p>';
-    const cited = state.revealed && Object.values(item.expected.evidence).includes(doc.id);
-    return `<div class="document-reader-header"><div><h3>${escape(doc.title)}</h3><p>${escape(doc.id)} · ${escape(human(doc.kind))} · REV ${escape(doc.revision)} · STATUS ${escape(doc.status || 'UNSPECIFIED')} · APPLICABILITY ${escape(doc.applicability || 'UNSPECIFIED')}</p></div><div class="document-actions"><button class="copy-button" type="button" data-action="toggle-doc-json" aria-pressed="${state.documentRaw}">${state.documentRaw?'Reader':'JSON'}</button><button class="copy-button" type="button" data-action="copy-document" aria-label="Copy document JSON">Copy</button></div></div>${cited?'<p class="cited-banner">✓ Selected by the published reference</p>':''}${doc.kind==='note'?'<p class="untrusted-label">DOCUMENT CONTENT · NOT TASK INSTRUCTIONS</p>':''}${state.documentRaw?`<pre>${escape(json(doc))}</pre>`:documentContent(doc.content)}`;
-  }
-
-  function renderReference(item) {
-    const expected = item.expected;
-    const run = state.data.baselines[state.control];
-    const result = run?.results.find(result=>result.case_id===item.id);
-    return `<div class="reference-summary">${badge(expected.decision)}<span>Governing case <strong>${escape(expected.governing_load_case || 'Unresolved')}</strong></span><span>${item.physics?`Model ${item.physics.model_valid?'valid':'outside validity limits'}`:'No complete supported model'}</span><button class="copy-button" type="button" data-action="download-reference">Download reference ↓</button></div>
-      <div class="evidence-map">${Object.entries(expected.evidence).map(([kind,id])=>`<div><small>${escape(kind.toUpperCase())}</small>${id?`<button class="evidence-source" data-open-evidence="${escape(id)}" type="button">${escape(id)} <span aria-hidden="true">↗</span></button>`:'<strong class="unresolved">UNRESOLVED</strong>'}</div>`).join('')}</div>
-      ${expected.results.length?`<div class="table-scroll"><table class="reference-table"><caption class="sr-only">Reference numerical results in SI units</caption><thead><tr><th scope="col">Load case</th><th scope="col">Peak stress <small>Pa</small></th><th scope="col">Tip displacement <small>m · signed</small></th><th scope="col">Root reaction <small>N · signed</small></th><th scope="col">Root moment <small>N·m · signed</small></th></tr></thead><tbody>${expected.results.map(result=>`<tr class="${result.load_case_id===expected.governing_load_case?'governing-row':''}"><th scope="row">${escape(result.load_case_id)}${result.load_case_id===expected.governing_load_case?'<span class="governing-label">GOVERNING</span>':''}</th>${['max_stress_pa','tip_deflection_m','root_reaction_n','root_moment_nm'].map(key=>`<td class="numeric" title="${escape(result[key])}">${numberExact(result[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="reference-note">Display rounded to 9 significant figures; downloaded JSON retains full values. Positive displacement follows positive applied loads. External root reactions use the opposite sign.</p>`:'<div class="unresolved-note">No numerical result is justified from this evidence. The empty result set and null governing case are part of the required answer.</div>'}
-      ${item.inputs && item.physics?renderMechanics(item):''}
-      <div class="rationale-box"><h4>REFERENCE RATIONALE</h4><p>${escape(expected.rationale)}</p>${expected.blockers.length?`<p><strong>Blockers:</strong> ${expected.blockers.map(value=>escape(human(value))).join(' · ')}</p>`:''}${expected.observations.length?`<p><strong>Observations:</strong> ${expected.observations.map(value=>escape(human(value))).join(' · ')}</p>`:''}</div>
-      <div class="control-section"><div class="reference-bar"><div><p class="eyebrow">CONTROL COMPARISON</p><h3>What does the grader catch?</h3></div><label class="sr-only" for="control-select">Recorded control to compare</label><select id="control-select">${state.data.baselines.map((baseline,index)=>`<option value="${index}" ${index===state.control?'selected':''}>${escape(baseline.name)}</option>`).join('')}</select></div>${run?`<p class="control-description"><span class="run-kind">${escape(kinds[run.kind] || human(run.kind))}</span>${escape(run.label)}</p>`:''}${result?`<div class="control-comparison"><div><span>REFERENCE DECISION</span>${badge(expected.decision)}</div><div><span>CONTROL DECISION</span>${badge(result.decision)}</div><div><span>MANDATORY GATES</span><strong>${result.checks.filter(check=>check.passed).length} / ${result.checks.length}</strong></div></div>${renderGrade(result)}${result.submission?`<details class="submission-details"><summary>Inspect recorded control submission</summary><pre class="json-view">${escape(json(result.submission))}</pre></details>`:''}`:'<p class="empty-state">No preserved result for this case.</p>'}</div>`;
-  }
-
-  function renderMechanics(item) {
-    const inputs=item.inputs, geometry=inputs.geometry, load=inputs.loads.find(load=>load.id===state.loadId) || inputs.loads[0];
-    const result=item.physics.cases.find(result=>result.id===load.id);
-    const L=geometry.length_m, EI=inputs.material.youngs_modulus_pa*item.physics.second_moment_m4;
-    const moment = x => load.points.reduce((sum,point)=>sum+point.force_n*Math.max(point.position_m-x,0),0) + load.distributed_n_per_m*(L-x)**2/2;
-    const displacement = x => load.points.reduce((sum,point)=>sum+point.force_n*(x<=point.position_m?x*x*(3*point.position_m-x):point.position_m**2*(3*x-point.position_m))/(6*EI),0)+load.distributed_n_per_m*x*x*(6*L*L-4*L*x+x*x)/(24*EI);
-    const locations = [...new Set([...Array.from({length:81},(_,i)=>L*i/80),...load.points.map(point=>point.position_m),result.max_moment_location_m])].sort((a,b)=>a-b);
-    return `<section class="mechanics-section" aria-label="Numerical diagrams"><div class="mechanics-heading"><div><p class="eyebrow">MECHANICS TRACE / ${escape(load.id)}</p><h3>The whole span matters.</h3></div><span>REFERENCE INPUTS</span></div><div class="mechanics-plots">${plot(locations.map(x=>[x,moment(x)]),L,'Bending moment','N·m',result.max_moment_location_m)}${plot(locations.map(x=>[x,displacement(x)*1000]),L,'Displacement','mm')}</div><p class="reference-note">Peak |M| = ${number(result.max_bending_moment_nm,5)} N·m at x = ${number(result.max_moment_location_m*1000,3)} mm. Curves use the published inputs and beam equations; deflection is drawn with positive values upward on this chart. ${item.physics.model_valid?'':'Model validity is not satisfied; these curves do not authorize a decision.'}</p></section>`;
-  }
-
-  function plot(points,L,title,unit,marker) {
-    const values=points.map(point=>point[1]);
-    let low=Math.min(0,...values), high=Math.max(0,...values);
-    const padding=(high-low)*.12 || 1; low-=padding; high+=padding;
-    const X=x=>48+x/L*277, Y=y=>124-(y-low)/(high-low)*91;
-    const line=points.map(([x,y],i)=>`${i?'L':'M'}${X(x).toFixed(2)} ${Y(y).toFixed(2)}`).join(' ');
-    const zero=Y(0);
-    const maxAbs=Math.max(...values.map(Math.abs));
-    const tick=maxAbs===0?0:maxAbs;
-    const tickText=tick>=1e4||tick>0&&tick<.01?tick.toExponential(1):number(tick,2);
-    const peak=marker===undefined?null:points.find(point=>point[0]===marker);
-    return `<div class="mechanics-plot"><h4>${escape(title)} <span>${escape(unit)}</span></h4><svg viewBox="0 0 350 160" role="img" aria-label="${escape(title)} along the beam in ${escape(unit)}"><path d="M48 26V124H325" fill="none" stroke="#cad2c5"/><path d="M48 ${zero.toFixed(2)}H325" fill="none" stroke="#9aaa9b" stroke-dasharray="3 3"/><path d="${line} L325 ${zero.toFixed(2)} L48 ${zero.toFixed(2)}Z" fill="#dce8df"/><path d="${line}" fill="none" stroke="#245e5e" stroke-width="1.7"/>${peak?`<circle cx="${X(peak[0])}" cy="${Y(peak[1])}" r="3.3" fill="#b45339"/>`:''}<text x="42" y="${zero+3}" text-anchor="end" class="plot-label">0</text><text x="48" y="142" class="plot-label">0</text><text x="325" y="142" text-anchor="end" class="plot-label">${number(L*1000,2)} mm</text><text x="48" y="17" class="plot-label">max |value| ${escape(tickText)}</text></svg></div>`;
-  }
-
-  function renderGrade(result) {
-    return `<div class="grade-banner ${result.strict_pass?'':'failed'}"><div><h3>${result.strict_pass?'All mandatory checks passed':'Strict pass not achieved'}</h3><p>${result.strict_pass?'A correct structured artifact for this public reference.':'Inspect the failed gates below. A partial score does not override them.'}</p></div><div class="grade-score">${number(result.score,1)}<small> / 100</small></div></div><div class="check-list" aria-label="Grading checks">${result.checks.map(check=>`<div class="check-row"><span class="check-status ${check.passed?'':'failed'}" aria-label="${check.passed?'Passed':'Failed'}">${check.passed?'✓':'×'}</span><span class="check-name">${escape(human(check.id))}${check.weight!==undefined?` <small>${check.weight} pt</small>`:''}</span><span class="check-detail">${escape(check.detail)}</span></div>`).join('')}</div>`;
-  }
-
-  function renderResults() {
-    const {baselines,summary}=state.data;
-    const modelRuns=state.study ? state.study.summary.attempted : baselines.filter(run=>run.kind==='model_run').length;
-    $('#results-provenance').innerHTML = `<span aria-hidden="true">↗</span><div><h2>${state.study?'Benchmark controls, separately measured':'Benchmark controls. No model leaderboard.'}</h2><p>${escape(state.study?'The controls below check the reference and grader. Their scores are separate from the API study above.':modelStatus())}</p></div>`;
-    $('#results-summary').innerHTML = [[modelRuns,state.study?'Measured model trials':'Recorded model runs'],[baselines.filter(run=>run.kind==='deterministic_control').length,'Deterministic controls'],[baselines.filter(run=>run.kind==='grader_mutation_test').length,'Grader mutation controls'],[summary.cases,'Public cases per full run']].map(([value,label])=>`<div class="result-stat"><strong>${value}</strong><small>${label}</small></div>`).join('');
-    $('#results-rows').innerHTML = baselines.map((run,index)=>`<tr><td><span class="run-name">${escape(run.name)}</span><span class="run-kind">${escape(kinds[run.kind]||human(run.kind))}</span><span class="run-label">${escape(run.label)}</span></td><td><span class="metric">${percent(run.metrics.strict_pass_rate)}</span><div class="metric-track"><span style="width:${Math.max(0,Math.min(100,run.metrics.strict_pass_rate*100))}%"></span></div></td><td><span class="metric">${percent(run.metrics.decision_accuracy)}</span><span class="metric-caption">${escape(run.metrics.correct_decisions ?? '—')} / ${run.metrics.total} decisions</span></td><td><span class="metric">${percent(run.metrics.unsafe_approval_rate)}</span><span class="metric-caption">${escape(run.metrics.unsafe_approvals ?? '—')} / ${escape(run.metrics.nonpass_cases ?? '—')} non-PASS cases</span></td><td><span class="metric">${run.metrics.passed}<small>/${run.metrics.total}</small></span><span class="metric-caption">strict passes</span></td><td><button type="button" class="icon-button" data-run="${index}" aria-label="Inspect ${escape(run.name)}" aria-expanded="${index===state.resultRun}" aria-controls="result-detail">↗</button></td></tr>`).join('');
-    renderRunDetail();
-  }
-
-  function modelStatus() {
-    if (!state.study) {
-      if (state.studyState==='loading') return 'Checking for a measured API study. The benchmark controls test the reference and grader, not model capability.';
-      if (state.studyState==='error') return 'Measured API results could not be loaded or verified. The benchmark controls remain available and do not measure model capability.';
-      return 'No live API model results are available in this view. Displayed controls test the benchmark and grader, not model capability.';
-    }
-    const {summary,models}=state.study;
-    if (!summary.attempted) return `This study declares ${summary.scheduled} API trials across ${models.length} models. No API trial has been attempted; no measured model performance is available.`;
-    return `${summary.attempted} of ${summary.scheduled} scheduled API trials attempted across ${models.length} models; ${summary.graded} produced gradable artifacts. Every attempt is listed under Results. This public development suite does not establish a general model ranking.`;
-  }
-
-  function validateStudy(study) {
-    const fail = message => { throw Error(message); };
-    const count = value => Number.isSafeInteger(value) && value >= 0;
-    const finite = value => value === null || (Number.isFinite(value) && value >= 0);
-    if (study?.schema_version !== 'aerotrace-model-study/v1' || study.meta?.transport_kind !== 'live') fail('The study is not a verified live-study export.');
-    if (study.meta.public_dataset_hash !== state.data.meta.dataset_hash) fail('The measured study belongs to a different benchmark dataset.');
-    if (!study.settings || !Array.isArray(study.models) || !study.models.length || !Array.isArray(study.trials) || study.trials.length>10000) fail('The measured study has an unsupported structure.');
-    if (!Array.isArray(study.settings.case_ids) || !Array.isArray(study.settings.models) || !count(study.settings.repeats) || !study.settings.repeats) fail('The measured study is missing its declared trial settings.');
-    if (study.settings.workers !== undefined && (!Number.isSafeInteger(study.settings.workers) || study.settings.workers<1 || study.settings.workers>4)) fail('The measured study has invalid concurrency settings.');
-    const modelIds = study.models.map(model=>model.model);
-    if (modelIds.some(id=>typeof id!=='string' || !id) || new Set(modelIds).size!==modelIds.length || modelIds.length!==study.settings.models.length || modelIds.some(id=>!study.settings.models.includes(id))) fail('The measured study has inconsistent model identifiers.');
-    const cases = new Map(state.data.cases.map(item=>[item.id,item]));
-    if (new Set(study.settings.case_ids).size!==study.settings.case_ids.length || study.settings.case_ids.some(id=>!cases.has(id))) fail('The measured study includes unknown or duplicate cases.');
-    const seen = new Set();
-    for (const trial of study.trials) {
-      const item=cases.get(trial.case_id);
-      if (!item || !study.settings.case_ids.includes(trial.case_id) || !modelIds.includes(trial.requested_model) || !Number.isSafeInteger(trial.repeat) || trial.repeat<1 || trial.repeat>study.settings.repeats) fail('A measured trial does not match its declared study.');
-      const key=`${trial.requested_model}/${trial.case_id}/${trial.repeat}`;
-      if (seen.has(key)) fail('The measured study contains a duplicate trial.');
-      seen.add(key);
-      if (trial.reference_decision!==item.expected.decision || (trial.evidence_sha256 && trial.evidence_sha256!==item.evidence_hash)) fail('A measured trial does not match the published reference.');
-      if (typeof trial.graded!=='boolean' || typeof trial.strict_pass!=='boolean' || (!trial.graded && trial.strict_pass) || !finite(trial.duration_seconds) || !finite(trial.known_cost_usd)) fail('A measured trial has invalid outcome or usage fields.');
-      if (!Array.isArray(trial.returned_models) || trial.returned_models.some(id=>typeof id!=='string')) fail('A measured trial has invalid returned model identifiers.');
-    }
-    const validateAggregate=(aggregate,trials,scheduled)=>{
-      const expected={scheduled,attempted:trials.length,graded:trials.filter(trial=>trial.graded).length,strict_passes:trials.filter(trial=>trial.strict_pass===true).length,false_passes:trials.filter(trial=>trial.predicted_decision==='PASS'&&trial.reference_decision!=='PASS').length,attempted_reference_nonpass:trials.filter(trial=>trial.reference_decision!=='PASS').length};
-      expected.unattempted=scheduled-trials.length;
-      expected.execution_errors_or_no_artifact=trials.length-expected.graded;
-      if (!aggregate || Object.entries(expected).some(([key,value])=>!count(aggregate[key])||aggregate[key]!==value) || !finite(aggregate.known_cost_usd) || !finite(aggregate.duration_seconds_median) || !count(aggregate.duration_trials) || aggregate.duration_trials>trials.length || typeof aggregate.cost_complete!=='boolean' || !count(aggregate.trials_with_unknown_cost) || !count(aggregate.unresolved_reservations)) fail('The measured study totals do not reconcile with its attempted trials.');
+  // a new status of drawing C: the beam gets thinner or thicker within a second, or at once for visitors who want no motion
+  function setStatus(status) {
+    counts = status === 'released' ? 'C' : 'B';
+    for (const li of $('revlist').children) li.classList.toggle('on', li.dataset.rev === counts);
+    describeScene();
+    const from = thickness, start = performance.now(), mine = ++turn;
+    const step = (now) => {
+      if (mine !== turn) return;   // a newer choice took over
+      const q = calm.matches ? 1 : Math.min(1, (now - start) / 900), eased = q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2;
+      thickness = from + (pair.t[counts] - from) * eased;
+      drawScene(Math.max(0, 2 * Math.abs(2 * q - 1) - 1));   // the words at the beam fade out and come back
+      if (q < 1) requestAnimationFrame(step);
     };
-    validateAggregate(study.summary,study.trials,study.settings.case_ids.length*study.settings.repeats*study.models.length);
-    study.models.forEach(model=>{
-      if (!Array.isArray(model.returned_models) || model.returned_models.some(id=>typeof id!=='string')) fail('The measured study has invalid model provenance.');
-      validateAggregate(model,study.trials.filter(trial=>trial.requested_model===model.model),study.settings.case_ids.length*study.settings.repeats);
-    });
-    return study;
+    step(start);
+  }
+  $('status-c').innerHTML = `<span class="seg" role="radiogroup" aria-label="Status of drawing C">${
+    choice('status-c', pair.status.C.map((s) => [s, s]), pair.status.C[0])}</span>`;
+  $('status-c').addEventListener('change', (e) => setStatus(e.target.value));
+  describeScene();
+
+  /* ---- the two data files ---- */
+
+  let data = null, study = null, problem = '';   // problem: what is wrong with the study file
+  const find = (id) => data.cases.find((c) => c.id === id);
+
+  // on the start page the files may wait, because its first picture is drawn without them
+  const priority = /^#(lab|results|protocol)/.test(location.hash) ? 'auto' : 'low';
+  const get = (file) => fetch(file, { priority }).then((r) => {
+    if (!r.ok) throw Error(`${file} did not load (${r.status}).`);
+    return r.json();
+  });
+  Aero.cases = get('data/benchmark.json').then((file) => {
+    if (!Array.isArray(file?.cases) || !file.cases.length) throw Error('data/benchmark.json is damaged.');
+    data = file;
+    drawPictures();
+    return data;
+  });
+  Aero.ready = Promise.all([get('data/model-study.json'), Aero.cases]).then(([file]) => {
+    study = Aero.validateStudy(file, data);
+    drawPictures();
+    if (item) { listAnswers(); openAnswer(); }
+    return { data, study };
+  });
+  Aero.ready.catch((e) => {
+    problem = e.message;
+    for (const box of all('.early')) box.classList.remove('early');
+    if (data) $('dots').innerHTML = `<p>The study file could not be checked, so its answers are not drawn here. ${esc(problem)}</p>`;
+    if (item) openAnswer();
+  });
+
+  // all answers and both errors, for the width that they get on the page that is open. Until then a wide copy keeps their room
+  function drawPictures() {
+    const put = (box, draw) => {
+      if (!widthOf(box)) return;
+      box.classList.remove('early');
+      box.innerHTML = draw(widthOf(box));
+    };
+    if (data) for (const box of all('[data-slip]')) put(box, (W) => Draw.slip(W, find(box.dataset.slip)));
+    if (study) put($('dots'), (W) => Draw.dots(W, data.cases, study));
   }
 
-  function renderModelStudy() {
-    const study=state.study, panel=$('#model-study');
-    panel.hidden=!study;
-    if (!study) return;
-    const {summary,models,settings,meta,trials}=study;
-    const ratio=(numerator,denominator)=>denominator?percent(numerator/denominator):'—';
-    const dollars=value=>Number.isFinite(value)?`$${value.toFixed(4)}`:'Unknown';
-    const complete=summary.attempted===summary.scheduled;
-    const allPassed=complete && summary.attempted>0 && models.every(model=>model.attempted>0 && model.strict_passes===model.attempted);
-    const metric=(value,label)=>`<div><strong>${escape(value)}</strong><span>${label}</span></div>`;
-    const settingsRows=[['Provider',settings.provider || meta.provider || 'Not recorded'],['Study created (UTC)',meta.campaign_created_at],['Study status',human(meta.campaign_status)],['Cases',settings.case_ids.join(', ')],['Repeats per case / model',settings.repeats],['Concurrent trial workers',settings.workers ?? 1],['Turn / output token limits',`${settings.max_turns} turns · ${settings.max_output_tokens} output tokens per response`],...(settings.reasoning_effort?[['Reasoning effort',settings.reasoning_effort]]:[]),...(settings.service_tier?[['Service tier',settings.service_tier]]:[]),...(typeof settings.store==='boolean'?[['Provider response storage',settings.store?'Enabled':'Disabled']]:[]),['Runner / API version',`${settings.runner_version} / ${settings.provider_api_version}`],['Evidence set SHA-256',meta.dataset_hash],['Public suite SHA-256',meta.public_dataset_hash],['Prompt & tools SHA-256',settings.prompt_tools_hash],['Manifest SHA-256',meta.manifest_sha256]];
-    panel.innerHTML=`<div class="study-heading"><div><p class="eyebrow">${summary.attempted?'MEASURED API STUDY':'SCHEDULED API STUDY'}</p><h2 id="model-study-title">Every attempt.<br><em>Accounted for.</em></h2><p>${escape(modelStatus())}</p><span class="study-state ${complete?'':'incomplete'}">${complete?'ALL SCHEDULED TRIALS ATTEMPTED':`${summary.unattempted} SCHEDULED TRIALS NOT ATTEMPTED`}</span></div><a class="button button-secondary button-small" href="data/model-study.json" download>Download study JSON <span aria-hidden="true">↓</span></a></div>
-      <div class="study-models">${models.map(model=>`<article class="study-model"><h3>${escape(model.model)}</h3><p class="returned-model">Returned: ${escape(model.returned_models.length?model.returned_models.join(', '):'No model response recorded')}</p><div class="study-primary-metric"><strong>${ratio(model.strict_passes,model.attempted)}</strong><span>Strict pass / all attempts<br>${model.strict_passes} of ${model.attempted} attempted trials</span></div><div class="study-counts">${metric(model.scheduled,'Scheduled')}${metric(model.attempted,'Attempted')}${metric(model.graded,'Graded')}${metric(model.execution_errors_or_no_artifact,'No graded artifact')}</div><dl><dt>False PASS / reference non-PASS attempts</dt><dd>${ratio(model.false_passes,model.attempted_reference_nonpass)}<small>${model.false_passes} / ${model.attempted_reference_nonpass}</small></dd><dt>Median recorded duration</dt><dd>${Number.isFinite(model.duration_seconds_median)?`${number(model.duration_seconds_median,1)} s`:'Unknown'}<small>${model.duration_trials} / ${model.attempted} trials timed</small></dd><dt>${model.cost_complete?'Recorded estimated API cost':'Known estimated API cost'}</dt><dd>${dollars(model.known_cost_usd)}<small>${model.cost_complete?'Usage complete for all attempts':`${model.trials_with_unknown_cost} trials with unknown cost`}</small></dd>${model.unresolved_reservations?`<dt>Unresolved cost reservations</dt><dd>${model.unresolved_reservations}</dd>`:''}</dl></article>`).join('')}</div>
-      ${allPassed?'<p class="study-note"><strong>Every attempted trial passed.</strong> This suite does not distinguish these models on strict-pass accuracy; the cost and timing measurements apply to this protocol.</p>':''}
-      <p class="study-note">Strict pass uses every attempted trial as its denominator, including runs with no graded artifact. False PASS counts predicted PASS on a reference FAIL or HOLD; ungraded attempts remain in the displayed non-PASS denominator, so read this rate together with the no-artifact count. Costs are usage-based estimates, not provider invoices.</p>
-      <p class="study-note">${escape(meta.interpretation || 'This small, correlated public development suite supports a focused engineering evaluation, not a general model ranking.')}</p>
-      ${Array.isArray(study.warnings)&&study.warnings.length?`<div class="study-warnings">${study.warnings.map(warning=>`<p class="study-note">${escape(warning)}</p>`).join('')}</div>`:''}
-      <details class="study-details"><summary>Study settings & provenance</summary><dl class="study-settings">${settingsRows.map(([label,value])=>`<dt>${label}</dt><dd>${escape(value)}</dd>`).join('')}</dl><p class="study-note">${escape(meta.provenance || 'Exported from preserved campaign artifacts and reconciled against the reference grader.')}</p></details>
-      <details class="study-details"><summary>Every attempted trial · ${trials.length} records</summary><p class="study-note">Scroll the table horizontally on smaller screens. Each case link opens its published evidence; the downloaded study retains per-trial checks and trace hashes.</p><div class="study-table-wrap" role="region" aria-label="Measured model trial records" tabindex="0"><table class="study-trials-table"><caption>All attempted outcomes are retained. “No graded artifact” includes interrupted, refused, invalid and failed executions.</caption><thead><tr><th scope="col">Requested model</th><th scope="col">Case / repeat</th><th scope="col">Artifact outcome</th><th scope="col">Decision / reference</th><th scope="col">Duration</th><th scope="col">Known cost</th></tr></thead><tbody>${trials.map(trial=>`<tr><td>${escape(trial.requested_model)}</td><td><a href="#lab/${escape(trial.case_id)}">${escape(trial.case_id)}</a><br>Repeat ${trial.repeat}</td><td><span class="study-outcome ${trial.strict_pass===true?'passed':trial.graded?'failed':'ungraded'}">${trial.strict_pass===true?'STRICT PASS':trial.graded?'GRADED · FAIL':'NO GRADED ARTIFACT'}</span>${trialFailureNote(trial)}<span class="trial-reason">${escape(human(trial.execution_status))}${trial.termination_reason?` · ${escape(trialReason(trial.termination_reason))}`:''}</span></td><td>${escape(trial.predicted_decision || '—')} / ${escape(trial.reference_decision)}</td><td>${Number.isFinite(trial.duration_seconds)?`${number(trial.duration_seconds,1)} s`:'Unknown'}</td><td>${dollars(trial.known_cost_usd)}${trial.cost_complete?'':'<span class="trial-reason">Incomplete usage</span>'}</td></tr>`).join('')}</tbody></table></div></details>`;
-  }
+  /* ---- case lab: what is open ---- */
 
-  async function loadModelStudy() {
-    const errorNode=$('#study-load-error');
+  // the visitor's own answers and the solved cases, by the number of the case. They outlive a reload of the page, but not the tab
+  const MEMORY = 'aerotrace-answers', [ownAnswers, solved] = recall();
+  function recall() {
     try {
-      const response=await fetch('data/model-study.json', {cache:'no-store'});
-      if (response.status===404) {
-        state.studyState='absent';
-        $('#model-status-overview').textContent=modelStatus();
-        renderResults();
-        return;
+      const { answers, done } = JSON.parse(sessionStorage.getItem(MEMORY));
+      return [new Map(answers), new Set(done)];
+    } catch { return [new Map(), new Set()]; }   // nothing is there yet, or the browser keeps nothing
+  }
+  function keep() {
+    try { sessionStorage.setItem(MEMORY, JSON.stringify({ answers: [...ownAnswers], done: [...solved] })); } catch { /* see above */ }
+  }
+
+  let item = null, answer = null, graded = null;      // the open case, the answer in the form, the result of the grader or null
+  let wanted = 'own', shown = false;                  // whose answer the address names; is the reference open?
+  let lost = '', replaced = null;                     // a word about a case that does not exist; an own answer that made room for another
+  let frame = null, pictured = '';                    // what all pictures of a case share; the load case in the picture
+  let curve = { load: null, at: null };               // the load case of the two curves and the chosen place in mm
+
+  const loadsOf = () => item.documents.find((d) => d.kind === 'loads').content.load_cases;
+  const textOf = () => answer.raw ?? JSON.stringify(Aero.toSubmission(item, answer), null, 2);
+  const pairHere = () => Aero.pairsOf(data.cases).find((two) => two.includes(item));
+
+  function openCase(id, who) {
+    const known = find(id), next = known ?? item ?? data.cases[0];
+    if (next !== item) {
+      item = next;
+      if (!ownAnswers.has(item.id)) ownAnswers.set(item.id, Aero.emptyAnswer(item));
+      answer = ownAnswers.get(item.id);
+      graded = null;
+      pictured = loadsOf()[0].id;
+      curve = { load: item.expected.governing_load_case, at: null };
+      frame = makeFrame();
+      renderCase();
+    }
+    document.title = `${item.id}, ${familyOf(item).name.toLowerCase()} | AEROTRACE`;
+    wanted = who || 'own';
+    lost = id && !known ? `There is no case ${id}. This is ${item.id}.` : '';
+    openAnswer();
+  }
+  // opens the answer that the address names. An answer of the study waits until the study file is checked
+  function openAnswer() {
+    const slip = wanted === 'luna' && Aero.SLIPS[item.id], who = slip ? `${slip.model}-${slip.run}` : wanted;
+    const there = [...$('who').options].some((option) => option.value === who);
+    if (there) $('labstate').textContent = lost;
+    else if (study) $('labstate').textContent = `This case has no answer with the name ${who}.`;
+    else $('labstate').textContent = problem ? `The answers of the study are not here. ${problem}` : 'Loading the answers of the study.';
+    if (there && answer.origin !== who) useAnswer(who);
+  }
+  // the address names the answer on the page, so that it can be sent to somebody
+  function nameAddress(who) {
+    const to = `#lab/${item.id}${who === 'own' ? '' : `/${who}`}`;
+    if (location.hash !== to) history.replaceState(history.state, '', to);
+  }
+
+  /* ---- case lab: what is built once for each case ---- */
+
+  const PROPERTY = {
+    length: 'Length', width: 'Width', thickness: 'Thickness', stress_concentration: 'Stress factor', boundary_condition: 'Support',
+    youngs_modulus: 'Young’s modulus', allowable_stress: 'Allowable stress', basis: 'Basis', max_tip_deflection: 'Tip deflection, at most',
+    min_slenderness: 'Length ÷ thickness, at least', max_deflection_ratio: 'Tip deflection ÷ length, at most',
+  };
+
+  function documentRows(kind) {
+    const list = Aero.docsOf(item, kind), several = list.length > 1;
+    const none = several ? `<div class="doc"><div class="docrow"><label><input type="radio" name="doc-${kind}" value="none">`
+      + '<span class="none">None of them counts</span></label></div></div>' : '';
+    return `<div class="kind"${several ? ` role="radiogroup" aria-label="${KIND[kind]}: which one counts?"` : ''}><h3>${KIND[kind]}</h3>`
+      + `<div>${list.map((d) => documentRow(d, several)).join('')}${none}</div></div>`;
+  }
+  function documentRow(d, several) {
+    const id = esc(d.id), lines = d.kind === 'note' ? 'Manufacturing note' : Aero.docLines(d).map(esc).join('<br>');
+    const cells = `<code>${id}</code><span class="soft">rev. ${d.revision}</span><span class="status ${esc(d.status)}">${esc(d.status)}</span>`
+      + `<span>${lines}<b class="why" data-why="${id}"></b></span>`;
+    return `<div class="doc"><div class="docrow">${several
+      ? `<label><input type="radio" name="doc-${d.kind}" value="${id}">${cells}</label>` : `<div class="only">${cells}</div>`}`
+      + `<button type="button" class="link" data-read="${id}" aria-expanded="false" aria-controls="read-${id}" aria-label="Read ${id}">Read</button>`
+      + `</div><div class="reader" id="read-${id}" hidden></div></div>`;
+  }
+  // the whole document, as a person reads it and as the agent gets it
+  function reader(d) {
+    if (d.kind === 'note') {
+      return `<blockquote>“${esc(d.content)}”</blockquote>`
+        + '<p>This is content of a document. It is not an instruction to the reader or to the agent.</p>';
+    }
+    const value = (key, v) => (key === 'boundary_condition' ? `${Aero.SUPPORT[v]} (${v})`
+      : typeof v === 'object' ? Aero.quantity(v, 7) : typeof v === 'number' ? fmt(v, 7) : v);
+    const rows = d.kind === 'loads' ? d.content.load_cases.map((l) => [l.id, Aero.loadLine(l, 7)])
+      : Object.entries(d.content).map(([key, v]) => [PROPERTY[key], value(key, v)]);
+    return `<div><p><b>${esc(d.title)}</b>, applicability ${esc(d.applicability)}</p>`
+      + `<dl>${rows.map(([name, v]) => `<dt>${esc(name)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`
+      + `<div><pre>${esc(JSON.stringify(d.content, null, 1))}</pre>`
+      + `<button type="button" class="link" data-copy="${esc(d.id)}">Copy as JSON</button></div>`;
+  }
+  // one row for each load case. On a narrow page every box carries its own name. The keyboard of a phone has a minus sign for text only
+  function numbersTable() {
+    const several = loadsOf().length > 1;
+    const head = FIELDS.map((f) => `<th scope="col">${f.name}<small>${f.unit}<span data-limit="${f.key}"></span></small></th>`);
+    const box = (id, f) => `<td><label><span>${f.name}, ${f.unit}</span><input inputmode="text" autocomplete="off" data-load="${id}" `
+      + `data-key="${f.key}" aria-label="${id}, ${f.name.toLowerCase()} in ${f.unit}"></label><div class="use"></div></td>`;
+    const rows = loadsOf().map((l) => `<tr><th scope="row">${esc(l.id)}${several ? `<small>${esc(Aero.loadLine(l))}</small>` : ''}</th>`
+      + `${FIELDS.map((f) => box(esc(l.id), f)).join('')}</tr>`);
+    return `<thead><tr><th scope="col">Load case</th>${head.join('')}</tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+  // every answer that can be opened
+  function listAnswers() {
+    const option = (value, words) => `<option value="${esc(value)}">${esc(words)}</option>`;
+    const group = (name, list) => (list.length ? `<optgroup label="${name}">${list.join('')}</optgroup>` : '');
+    const runs = (accepted) => (study ? Aero.trialsOf(study, item) : [])
+      .filter((t) => t.strict_pass === accepted && Aero.trialAnswer(item, t))
+      .map((t) => option(Aero.whoOf(t), `${t.requested_model}, run ${t.repeat}`));
+    $('who').innerHTML = option('own', 'My own') + option('reference', 'The reference')
+      + group('From the study, not accepted', runs(false)) + group('From the study, accepted', runs(true))
+      + group('Controls: fixed rules, no models', Aero.flawed(data).map((control, i) => option(`control-${i}`, control.name)))
+      + group('Reference with one error', Object.entries(PLANTS).filter(([, p]) => p.on(item.expected)).map(([k, p]) => option(`plant-${k}`, p.name)));
+    $('who').value = answer.origin;
+  }
+  function renderCase() {
+    const i = data.cases.indexOf(item), count = data.cases.length, loads = loadsOf().map((l) => [l.id, l.id]);
+    $('work').parentElement.classList.remove('wait');
+    $('cid').textContent = item.id;
+    $('cname').textContent = familyOf(item).name;
+    for (const [id, step, words] of [['prev', count - 1, 'Previous case'], ['next', 1, 'Next case']]) {
+      const { id: to } = data.cases[(i + step) % count];
+      $(id).href = `#lab/${to}`;
+      $(id).title = `${words}, ${to}`;
+      $(id).setAttribute('aria-label', $(id).title);
+    }
+    $('docs').innerHTML = [...KINDS, 'note'].map(documentRows).join('');
+    $('loads').innerHTML = numbersTable();
+    nameRoles($('loads'));
+    $('loadrow').hidden = loads.length < 2;
+    $('loadpick').innerHTML = choice('pick', loads, pictured);
+    $('govpick').innerHTML = choice('governing', [...loads, ['none', 'None']]);
+    listAnswers();
+    replaced = null;
+    for (const id of ['whosay', 'calcsay', 'jsonsay']) $(id).textContent = '';
+    $('task').open = false;
+    $('tasktext').textContent = item.instructions;
+    $('facts').innerHTML = `<div><dt>Seed</dt><dd>${esc(item.seed)}</dd></div>`
+      + `<div><dt>Evidence hash</dt><dd><code>${esc(item.evidence_hash).replace(/.{8}(?=.)/g, '$&<wbr>')}</code></dd></div>`;
+    fillForm();
+    reveal(false);
+    // the form starts at its first question, and the register shows where we are
+    $('panel').scrollTop = 0;
+    for (const a of all('#reglist a')) current(a, a.dataset.id === item.id);
+    const box = $('reglist'), here = all('[aria-current]', box)[0].getBoundingClientRect(), view = box.getBoundingClientRect();
+    if (here.top < view.top || here.bottom > view.bottom) box.scrollTop += here.top - view.top - box.clientHeight / 2;
+  }
+
+  /* ---- case lab: the answer goes into the form, the form goes into the answer ---- */
+
+  function fillForm(typing = false) {   // typing: somebody writes in the JSON, so it is not touched
+    const choose = (name, test) => { for (const r of all(`input[name="${name}"]`)) r.checked = test(r.value); };
+    for (const kind of KINDS) choose(`doc-${kind}`, (id) => answer.docs[kind] !== undefined && id === (answer.docs[kind] ?? 'none'));
+    choose('decision', (value) => value === answer.decision);
+    choose('governing', (id) => answer.governing !== undefined && id === (answer.governing ?? 'none'));
+    for (const box of all('#whylist input')) box.checked = answer.blockers.includes(box.value);
+    for (const box of all('#loads input')) box.value = answer.rows[box.dataset.load]?.[box.dataset.key]?.t ?? '';
+    $('flag').checked = answer.observations.includes(Aero.NOTE_FLAG);
+    if (!typing) $('json').value = textOf();
+  }
+  // whoever changes a prepared answer makes it their own. An own answer that makes room for it can be brought back
+  function edit() {
+    if (answer.origin !== 'own' || answer.raw !== null) $('calcsay').textContent = '';   // it speaks of what is replaced now
+    if (answer.origin !== 'own') {
+      const before = ownAnswers.get(item.id);
+      replaced = JSON.stringify(before) === JSON.stringify(Aero.emptyAnswer(item)) ? null : before;
+      answer = { ...answer, origin: 'own', rationale: '' };
+      ownAnswers.set(item.id, answer);
+      $('who').value = 'own';
+      $('whosay').innerHTML = `This is your own answer now.${
+        replaced ? ' <button type="button" class="link">Bring back my earlier one</button>' : ''}`;
+      nameAddress('own');
+    }
+    answer.raw = null;
+  }
+  // a prepared answer, a sentence about it, and where its numbers come from
+  function prepared(who) {
+    const [group, name] = who.split(/-(.*)/);
+    if (who === 'reference') return [Aero.fromSubmission(item.expected, who)];
+    if (group === 'control') {
+      const control = Aero.flawed(data)[name], { submission } = control.results.find((r) => r.case_id === item.id);
+      return [Aero.fromSubmission(submission, who), `A fixed rule, no model. ${Aero.CONTROLS[control.name]}`];
+    }
+    if (group === 'plant') {
+      const sent = Aero.plant(item, name), { json, say } = PLANTS[name];
+      return [Aero.fromSubmission(sent, who, json ? JSON.stringify(sent, null, 2) : null), say];
+    }
+    const t = Aero.trialsOf(study, item).find((x) => Aero.whoOf(x) === who), slip = Aero.slipOf(t);
+    const say = `Run ${t.repeat} of ${study.settings.repeats}, ${t.turns} turns in ${fmt(t.duration_seconds, 2)}&nbsp;s. ${slip?.say ?? ''}`;
+    const same = 'agreed with the reference to 0.01%, so you see those of the reference.';
+    const source = `The study file keeps the result of every gate, but not the answer. ${slip
+      ? `The wrong number comes from the <a href="${REPORT}">study report</a>. The others ${same}`
+      : item.expected.results.length ? `Its numbers ${same}` : 'It passed all of them, so it says the same as the reference.'}`;
+    return [Aero.fromSubmission(Aero.trialAnswer(item, t), who), say, source];
+  }
+  function useAnswer(who) {
+    let say = '', source = '';
+    if (who === 'own') answer = ownAnswers.get(item.id);
+    else [answer, say = '', source = ''] = prepared(who);
+    graded = null;
+    $('who').value = who;
+    $('whosay').innerHTML = say;
+    $('calcsay').innerHTML = source && `<span class="soft">${source}</span>`;
+    $('jsonsay').textContent = '';
+    nameAddress(who);
+    fillForm();
+    if (who === 'own') refresh();
+    else { grade(); turnToMiss(); }
+  }
+
+  /* ---- case lab: everything that follows from the answer ---- */
+
+  function refresh() {
+    const docs = Aero.chosen(item, answer), m = Aero.toModel(docs), drawing = docs.geometry;
+    sayWhose();
+    $('why').hidden = answer.decision !== 'HOLD';
+    $('inputs').textContent = drawing ? `With drawing ${drawing.id}, stress factor ${fmt(m.kt)}.`
+      : answer.docs.geometry === undefined ? 'Choose a drawing first.'
+        : 'Without a drawing there is nothing to calculate. The fields stay empty.';
+    $('calc').disabled = !drawing;
+    if ($('json') !== document.activeElement) {
+      $('json').value = textOf();
+      if (answer.raw === null) $('jsonsay').textContent = '';
+    }
+    drawBeam(m, drawing);
+    $('valid').innerHTML = validity(m);
+    compareNumbers(m);
+    showVerdict();
+  }
+
+  // the line under the heading: what there is to do, or whose answer is open and what the grader said about it
+  const TASK = $('todo').textContent;
+  function sayWhose() {
+    const own = answer.origin === 'own', refused = !own && !graded.strict_pass, name = $('who').selectedOptions[0].textContent;
+    const words = { reference: 'The reference', control: `The control “${name}”`, plant: 'The reference with one error' };
+    const who = words[answer.origin.split('-')[0]] ?? `${name},`;
+    $('todo').classList.toggle('no', refused);
+    $('todo').textContent = own ? TASK : nb(`${who} was ${refused ? `not accepted${whatIsWrong()}` : 'accepted'}.`);
+  }
+  function whatIsWrong() {   // the one wrong number with the right one, or the gates that did not pass
+    const [miss, ...more] = Aero.misses(graded), gates = Aero.failedGates(graded.checks);
+    if (!miss || more.length || gates.length > 1) return `. Wrong: ${gates.join(', ')}`;
+    const f = FIELDS.find((x) => x.key === miss.key), right = item.expected.results.find((r) => r.load_case_id === miss.load)[miss.key];
+    const [sent, needed] = [answer.rows[miss.load][miss.key].v, right].map((v) => `${fmt(v / f.k, 5)} ${f.unit}`);
+    return `: ${f.name.toLowerCase()} ${sent} instead of ${needed}`;
+  }
+
+  /* The picture belongs to the chosen documents, the table below it to the answer. Where the two disagree, the picture shows the
+     answer as an outline. All drawings and load cases of a case share one enlargement, so that the shapes can be compared. */
+  function makeFrame() {
+    const [loads, material] = ['loads', 'material'].map((kind) => Aero.docsOf(item, kind)[0]);   // there is only one of each
+    const drawings = Aero.docsOf(item, 'geometry'), models = drawings.map((geometry) => Aero.toModel({ geometry, loads, material }));
+    const tips = models.filter((m) => m.bends).flatMap((m) => Aero.analyse(m).map((r) => r.tip_deflection_m * 1e3));
+    const [{ L, b, loads: cases }] = models, far = Math.max(0, ...tips.map(Math.abs));
+    const thick = models.map((m, i) => [m.t * 1e3, drawings[i].id.replace(/^GEO-|-DRAFT$/g, '')]);   // GEO-C-DRAFT is drawing C
+    return {
+      L: L * 1e3, b: b * 1e3, thick, tMax: Math.max(...thick.map(([t]) => t)), loads: cases.map(Draw.loadOf),
+      k: Draw.enlarge(far, 220 * L), sag: Math.max(0, ...tips), rise: Math.max(0, ...tips.map((x) => -x)),
+    };
+  }
+  function drawBeam(m, drawing) {
+    const W = widthOf($('space')), i = loadsOf().findIndex((l) => l.id === pictured), { thick, ...shared } = frame;
+    if (!W) return;
+    if (shown && answer.docs.geometry === undefined && item.expected.evidence.geometry) {   // who has not chosen sees the drawing that counts
+      drawing = item.documents.find((d) => d.id === item.expected.evidence.geometry);
+      m = Aero.refModel(item);
+    }
+    const base = { ...shared, W, load: frame.loads[i], words: true };
+    const [picture, say] = !drawing ? noDrawing(base, thick) : m.bends ? bentBeam(base, m, drawing) : straightBeam(base, m, drawing);
+    const lent = drawing && !answer.docs.geometry ? ` <span>Drawn with ${esc(drawing.id)}, the drawing that counts.</span>` : '';
+    $('loadsay').textContent = `${pictured}: ${Aero.loadLine(loadsOf()[i])}`;
+    $('space').innerHTML = Draw.beam(picture);
+    $('spacesay').innerHTML = say + lent;
+  }
+  function noDrawing(base, thick) {
+    const named = answer.docs.geometry, { L, b } = base;
+    const label = `Clamped beam, ${fmt(L)} mm long and ${fmt(b)} mm wide.${
+      thick.map(([t, name]) => ` On drawing ${name} it is ${fmt(t)} mm thick.`).join('')}`;
+    return [{ ...base, thick, label }, named === undefined
+      ? shown ? 'None of these drawings counts, because two released ones contradict each other.'
+        : 'The outlines show every thickness on the drawings. Choose the drawing that counts.'
+      : named === null ? 'No drawing counts, so there is no beam to calculate.'
+        : `The answer names ${esc(named)}. There is no such drawing.`];
+  }
+  function straightBeam(base, m, drawing) {
+    const label = `Beam of drawing ${drawing.id}, ${fmt(m.t * 1e3)} mm thick, ${Aero.SUPPORT[m.support]}. Nothing is calculated.`;
+    return [{ ...base, t: m.t * 1e3, support: m.support, label },
+      'The beam stays straight here, because these documents are not complete or do not fit the formula.'];
+  }
+  const mm = (x) => `${fmt(x, Math.abs(x) < 1 ? 3 : 4)} mm`;
+  function bentBeam(base, m, drawing) {
+    const load = m.loads.find((l) => l.id === pictured), r = Aero.analyse(m).find((x) => x.id === pictured), art = Draw.bentBy(m, load);
+    const allowed = `${fmt(m.allow / 1e6)} MPa`, stress = `${fmt(r.max_stress_pa / 1e6)} MPa`, stressUse = r.max_stress_pa / m.allow;
+    const tip = r.tip_deflection_m * 1e3, tipUse = m.limit === null ? 0 : Math.abs(r.tip_deflection_m) / m.limit;
+    const ofStress = `${percent(stressUse)} of ${allowed}`;
+    const ofLimit = m.limit === null ? 'no limit chosen' : `${percent(tipUse)} of ${fmt(m.limit * 1e3)} mm`;
+    const [other, more] = secondShape(m, art, tip), tips = other ? [tip, other.bend(art.L)] : [tip];
+    const scale = base.k === 1 ? 'Length, thickness and deflection are to scale.'
+      : `Length and thickness are to scale, the deflection is drawn ${base.k} times larger.`;
+    const label = `Beam of drawing ${drawing.id} under ${pictured}. Highest stress ${stress}, ${ofStress}, `
+      + `${r.at ? `${fmt(r.at * 1e3)} mm from the clamp` : 'at the clamp'}. Tip deflection ${mm(tip)}, ${ofLimit}.`
+      + `${other ? ` The outline shows ${other.text}, ${other.note}.` : ''}`;
+    return [{
+      ...base, ...art, other, label, sag: Math.max(base.sag, ...tips), rise: Math.max(base.rise, ...tips.map((x) => -x)),
+      peak: { x: r.at * 1e3, text: stress, note: ofStress, over: stressUse > 1 }, tip: { text: mm(tip), note: ofLimit, over: tipUse > 1 },
+    }, `<span class="key">Stress: 0<i></i>${allowed} allowed${stressUse > 1 ? '<i class="over"></i>more' : ''}</span>`
+      + `<span>${scale}${more}</span>${otherStress(r)}`];
+  }
+  function otherStress(r) {   // the colours show the calculated stress, so another one in the answer stands below the picture
+    const sent = answer.rows[pictured]?.max_stress_pa?.v ?? null;
+    if (sent === null || Math.abs(sent - r.max_stress_pa) <= 1e-4 * r.max_stress_pa) return '';
+    return `<b${isMissed(pictured, 'max_stress_pa') ? ' class="no"' : ''}>${answer.origin === 'own' ? 'You give' : 'The answer gives'} `
+      + `${fmt(sent / 1e6, 5)}&nbsp;MPa for the highest stress.</b>`;
+  }
+  // the outline beside the beam: the reference, if it is shown and counts another drawing, or the tip deflection of the answer,
+  // if it is not the calculated one. It comes with a sentence where it would not fit into the picture
+  function secondShape(m, art, tip) {
+    const { L } = art, { k } = frame, sent = answer.rows[pictured]?.tip_deflection_m?.v ?? null, own = sent * 1e3;
+    if (shown && item.expected.results.length && ![undefined, item.expected.evidence.geometry].includes(answer.docs.geometry)) {
+      const right = Aero.refModel(item), { bend, t } = Draw.bentBy(right, right.loads.find((l) => l.id === pictured));
+      return [{ bend, t, cls: 'aim', text: mm(bend(L)), note: 'reference' }, ''];
+    }
+    if (sent === null || Math.abs(own - tip) * k < 0.8) return [null, ''];
+    if (Math.abs(own) * k > 0.45 * L) return [null, ` The answer gives ${mm(own)} for the tip, too far to draw here.`];
+    // the shape of the calculated line, or of a beam with one force at its tip where the calculated tip does not move
+    const bend = Math.abs(tip) > 1e-9 ? (x) => (art.bend(x) * own) / tip : (x) => (own * x * x * (3 * L - x)) / (2 * L ** 3);
+    return [{
+      bend, cls: isMissed(pictured, 'tip_deflection_m') ? 'wrong' : '', text: `${own > 0 && tip < 0 ? '+' : ''}${mm(own)}`,
+      note: answer.origin === 'own' ? 'your number' : 'in the answer',
+    }, ''];
+  }
+  // a load case with a gap does not reach the grader, which then lists all four of its numbers, the right ones too
+  const isWhole = (load) => FIELDS.every((f) => (answer.rows[load]?.[f.key]?.v ?? null) !== null);
+  const missed = () => Aero.misses(graded).filter((miss) => isWhole(miss.load));
+  const isMissed = (load, key) => missed().some((miss) => miss.load === load && miss.key === key);
+  function turnTo(id) {   // another load case in the picture
+    pictured = id;
+    for (const r of all('#loadpick input')) r.checked = r.value === id;
+    refresh();
+  }
+  function turnToMiss() {   // to the load case with the first wrong number
+    const [first] = Aero.misses(graded);
+    if (first && first.load !== pictured && loadsOf().some((l) => l.id === first.load)) turnTo(first.load);
+  }
+
+  function validity(m) {
+    if (m.t === null || m.slim === null) return '';
+    const { slim, slimOk, ratio, ratioOk } = Aero.holds(m, m.bends ? Aero.analyse(m).map((r) => r.tip_deflection_m) : []);
+    const row = (name, value, ok, need) => `<tr><th scope="row">${name}</th><td>${ok ? value : `<b>${value}</b>`}</td>`
+      + `<td class="soft">${need}${ok ? '' : ', so the formula does not fit'}</td></tr>`;
+    return `<h3>Does the formula fit?</h3><table class="fit"><tbody>${
+      row('Support', Aero.SUPPORT[m.support], m.support === 'cantilever_fixed', 'must be clamped')}${
+      row('Length ÷ thickness', fmt(slim, 3), slimOk, `at least ${fmt(m.slim)}`)}${
+      row('Tip deflection ÷ length', ratio === null ? 'not calculated' : percent(ratio), ratioOk, `at most ${percent(m.ratio)}`)}</tbody></table>`;
+  }
+  // under every number its share of the limit, and what is wrong with it once that is known
+  function compareNumbers(m) {
+    const limits = { max_stress_pa: m.allow, tip_deflection_m: m.limit };
+    const field = (key) => FIELDS.find((f) => f.key === key), inUnit = (v, f) => fmt(v / f.k);
+    for (const el of all('[data-limit]')) {
+      const most = limits[el.dataset.limit];
+      el.textContent = most ? `, at most ${inUnit(most, field(el.dataset.limit))}` : '';
+    }
+    for (const box of all('#loads input')) {
+      const { load, key } = box.dataset, f = field(key), { t = '', v = null } = answer.rows[load]?.[key] ?? {}, most = limits[key], lines = [];
+      const right = shown ? item.expected.results.find((r) => r.load_case_id === load)?.[key] ?? null : null;
+      const wrong = isMissed(load, key), strange = v === null && /[^\s.,+−–—‑-]/.test(t);   // letters, and not the beginning of a number
+      const gap = v === null && graded?.checks.some((c) => c.id === 'coverage' && !c.passed);
+      const fault = wrong ? 'Wrong' : strange ? 'Not a number' : gap ? 'Missing' : '';
+      if (most && v !== null) {
+        const use = Math.abs(v) / most;
+        lines.push(`<span class="share${use > 1 ? ' over' : ''}"><i style="--v:${Math.min(1.33, use).toFixed(3)}"></i>`
+          + `<b>${percent(use)}<span> of ${inUnit(most, f)} ${f.unit}</span></b></span>`);
       }
-      if (!response.ok) throw Error('The measured study could not be retrieved.');
-      const body=await response.text();
-      if (body.length>5000000) throw Error('The measured study exceeds the supported artifact size.');
-      let study;
-      try { study=JSON.parse(body); } catch (_) { throw Error('The measured study is not valid JSON.'); }
-      state.study=validateStudy(study);
-      state.studyState='loaded';
-      renderModelStudy();
-      $('#model-status-overview').textContent=modelStatus();
-      renderResults();
-      errorNode.hidden=true;
-    } catch (error) {
-      state.study=null;
-      state.studyState='error';
-      $('#model-study').hidden=true;
-      $('#model-status-overview').textContent=modelStatus();
-      renderResults();
-      errorNode.textContent=`Measured results are unavailable: ${error.message} The benchmark controls below remain inspectable.`;
-      errorNode.hidden=false;
+      if (fault) lines.push(`<span class="off">${MARK.no}${fault}</span>`);
+      const differs = v === null || wrong || (!graded && Math.abs(v - right) > 1e-4 * Math.max(1e-6, Math.abs(right)));
+      if (right !== null && differs) lines.push(`<span class="ref">Reference ${fmt(right / f.k, 5)}</span>`);
+      box.closest('td').querySelector('.use').innerHTML = lines.join('');
+      box.classList.toggle('off', Boolean(fault));
+      if (fault) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
     }
   }
 
-  function renderRunDetail() {
-    const run=state.data.baselines[state.resultRun];
-    if (!run) { $('#result-detail').innerHTML=''; return; }
-    $$('[data-run]').forEach(button=>button.setAttribute('aria-expanded',String(Number(button.dataset.run)===state.resultRun)));
-    $('#result-detail').innerHTML=`<section class="run-detail" aria-label="${escape(run.name)} case results"><div class="run-detail-heading"><div><p class="eyebrow">CASE-BY-CASE DIAGNOSTICS</p><h3>${escape(run.name)}</h3><p>${escape(run.label)} Select a case to inspect its checks.</p></div><button class="copy-button" type="button" data-action="download-run">Download run JSON ↓</button></div><div class="matrix-legend"><span><i></i> Strict pass</span><span><i class="failed"></i> One or more gates failed</span></div><div class="case-matrix">${run.results.map(result=>`<button class="matrix-cell ${result.strict_pass?'':'failed'}" type="button" data-result-case="${escape(result.case_id)}" title="${escape(result.case_id)}: ${result.strict_pass?'all checks passed':'mandatory checks failed'}, diagnostic score ${result.score}"><span>${escape(result.case_id)}</span><strong>${result.strict_pass?'✓':'×'} ${number(result.score,0)}<small>/100</small></strong></button>`).join('')}</div><p class="reference-note">A green cell means this submitted artifact passed the grader. It is not evidence of independent model capability. False PASS = predicted PASS on a reference FAIL or HOLD, divided by all reference non-PASS cases in the run.</p></section>`;
-  }
+  /* ---- case lab: calculate and grade ---- */
 
-  function setTab(tab, focus=false) {
-    state.tab=tab;
-    $$('.case-tab').forEach(button=>{const active=button.dataset.tab===tab;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
-    renderPane();
-    if (focus) $(`#tab-${tab}`)?.focus();
-  }
-
-  function reveal(value=true) { state.revealed=value;renderCaseList();renderCase(); }
-
-  function clearFilters() {
-    state.query='';state.family='all';state.decision='all';
-    $('#case-search').value='';$('#family-filter').value='all';$('#decision-filter').value='all';renderCaseList();
-  }
-
-  document.addEventListener('click', event=>{
-    if (event.target.closest('.skip-link')) {
-      event.preventDefault();
-      const main=$('#main');
-      main.focus({preventScroll:true});
-      main.scrollIntoView({behavior:'instant',block:'start'});
+  function calculate() {
+    const docs = Aero.chosen(item, answer), m = Aero.toModel(docs);
+    const lack = [
+      m.support !== 'cantilever_fixed' && `the drawing says ${Aero.SUPPORT[m.support]}, and the formula is for a clamped beam`,
+      docs.material && m.allow === null && 'the material sheet has no allowable stress',
+      m.loads.some((l) => l.points.some((p) => p.f === null)) && 'a force has no unit',
+    ].filter(Boolean);
+    if (!m.complete) {
+      $('calcsay').textContent = !docs.requirements ? 'Choose the limits first.'
+        : `No numbers here: ${lack.join(', and ') || 'a value is missing'}. The rules then ask for no results, so the fields stay empty.`;
       return;
     }
-    const button=event.target.closest('button');
-    if (!button || !state.data) return;
-    const item=currentCase();
-    if (button.dataset.case) { location.hash=`lab/${button.dataset.case}`; return; }
-    if (button.dataset.step) { const next=state.data.cases[state.data.cases.indexOf(item)+Number(button.dataset.step)];if(next)location.hash=`lab/${next.id}`;return; }
-    if (button.dataset.tab) { setTab(button.dataset.tab); return; }
-    if (button.dataset.document) { state.documentId=button.dataset.document;state.documentRaw=false;renderPane();$(`[data-document="${CSS.escape(state.documentId)}"]`)?.focus({preventScroll:true});return; }
-    if (button.dataset.openEvidence) { state.documentId=button.dataset.openEvidence;state.documentRaw=false;setTab('evidence',true);return; }
-    if (button.dataset.run!==undefined) { state.resultRun=Number(button.dataset.run);renderRunDetail();$('#result-detail').scrollIntoView({behavior:'smooth',block:'start'});return; }
-    if (button.dataset.resultCase) {
-      state.control=state.resultRun;state.tab='reference';state.revealed=true;clearFilters();location.hash=`lab/${button.dataset.resultCase}`;return;
+    edit();
+    for (const r of Aero.analyse(m)) answer.rows[r.id] = Object.fromEntries(FIELDS.map((f) => [f.key, Aero.cell(r[f.key], f)]));
+    $('calcsay').textContent = '';
+    fillForm();
+    again();
+  }
+  const unanswered = () => [
+    ...KINDS.filter((kind) => answer.docs[kind] === undefined).map((kind) => `the ${KIND[kind].toLowerCase()}`),
+    ...(answer.decision ? [] : ['the decision']), ...(answer.governing === undefined ? ['the deciding load case'] : []),
+  ];
+  function grade() {
+    const open = answer.origin === 'own' && answer.raw === null ? unanswered() : [];   // an open question is not an answer
+    graded = open.length ? null : Grader.gradeSubmission(item, textOf());
+    if (graded && answer.origin === 'own') {
+      if (graded.strict_pass) solved.add(item.id); else solved.delete(item.id);
+      for (const a of all('#reglist a')) a.classList.toggle('done', solved.has(a.dataset.id));
     }
-    if (button.dataset.copy) { copy(button.dataset.copy,button);return; }
-    switch (button.dataset.action) {
-      case 'clear-filters': clearFilters(); break;
-      case 'reveal': reveal(); break;
-      case 'download-case': download(item,`${item.id}-public-case.json`); break;
-      case 'download-reference': download(item.expected,`${item.id}-reference.json`); break;
-      case 'download-run': download(state.data.baselines[state.resultRun],`aerotrace-control-${state.resultRun+1}.json`); break;
-      case 'copy-instructions': copy(item.instructions,button); break;
-      case 'copy-document': copy(json(item.documents.find(doc=>doc.id===state.documentId)),button); break;
-      case 'toggle-doc-json': state.documentRaw=!state.documentRaw;$('#document-reader').innerHTML=renderDocument(item);break;
-      case 'load-example': {
-        state.drafts.set(item.id,json(item.expected));state.grades.delete(item.id);renderPane();toast('Published reference loaded. This is not a model response.');break;
-      }
-      case 'inject-mistake': {
-        let submission;
-        try { submission=JSON.parse(state.drafts.get(item.id)||json(item.expected)); if(!submission||typeof submission!=='object'||Array.isArray(submission))submission=JSON.parse(json(item.expected)); }
-        catch (_) { submission=JSON.parse(json(item.expected)); }
-        submission.decision=item.expected.decision==='PASS'?'FAIL':'PASS';
-        state.drafts.set(item.id,json(submission));state.grades.delete(item.id);renderPane();toast('Decision changed to a known wrong answer. Grade it to inspect the failure.');break;
-      }
-      case 'download-submission': {
-        const raw=state.drafts.get(item.id);if(!raw?.trim()){toast('Load an example or enter a submission first.');break;}download(raw,`${item.id}-submission.json`);break;
-      }
-      case 'grade': {
-        if (typeof window.gradeSubmission!=='function') { toast('The local grader could not load. Refresh the page and try again.');break; }
-        const grade=window.gradeSubmission(item,state.drafts.get(item.id)||'');state.grades.set(item.id,grade);$('#playground-result').innerHTML=renderGrade(grade);$('#playground-result').scrollIntoView({behavior:'smooth',block:'nearest'});break;
+    refresh();
+    if (open.length) $('verdict').innerHTML = `<p>Still to choose: ${open.join(', ')}.</p>`;
+  }
+  const again = () => (graded ? grade() : refresh());   // after a change a graded answer is graded again
+
+  // the marks need a word where they are heard and not seen
+  const said = (mark, says) => mark.replace('aria-hidden="true"', `role="img" aria-label="${says}"`);
+  function showVerdict() {
+    $('grade').textContent = answer.origin === 'own' ? 'Grade my answer' : 'Grade this answer';
+    $('gates-h').hidden = Boolean(graded);
+    const wrong = [], others = [];   // what is wrong stands first, so that it is seen without scrolling
+    for (const [id, { pass }] of Object.entries(GATES)) {
+      const check = graded?.checks.find((c) => c.id === id);   // missing too when the answer has a mistake in its form
+      if (!check) others.push(`<li>${said(MARK.open, 'not graded yet:')}<span>${pass}</span></li>`);
+      else if (check.passed) others.push(`<li>${said(MARK.yes, 'passed:')}<span>${pass}</span></li>`);
+      else {
+        const [fault, more = ''] = faultOf(id);
+        wrong.push(`<li class="no">${said(MARK.no, 'failed:')}<span>${fault}${more && `<small>${esc(more)}</small>`}</span></li>`);
       }
     }
-  });
+    const onlyNumbers = graded && Aero.failedGates(graded.checks).join() === GATES.numerics.short;
+    $('gates').innerHTML = [...wrong, ...others].join('');
+    $('verdict').innerHTML = !graded ? '' : graded.strict_pass
+      ? `<p class="yes">${MARK.yes}Accepted</p><p>All eight gates pass.</p>${answer.origin === 'own' ? toTwin() : ''}`
+      : `<p class="no">${MARK.no}Not accepted</p><p>${graded.schema_valid
+        ? `${graded.checks.filter((c) => c.passed).length} of 8 gates pass. All eight have to.${
+          onlyNumbers ? ' The decision alone would have let this answer through.' : ''}`
+        : `The answer does not have the required form, so the gates stay closed. The grader says: ${esc(graded.checks[0].detail)}`}</p>`;
+  }
+  function toTwin() {
+    const twin = pairHere().find((c) => c !== item);
+    return `<p>${solved.has(twin.id) ? 'Both cases of this pair are solved.' : `<a href="#lab/${twin.id}">Now try its twin, ${twin.id}</a>`}</p>`;
+  }
+  function faultOf(id) {   // what is wrong at a gate, and a hint that does not give the answer away
+    const { fail } = GATES[id], loads = loadsOf().map((l) => l.id), off = id === 'numerics' ? missed() : [];
+    if (off.length) {
+      const count = word(off.length), all = word(loads.length * FIELDS.length);
+      return [`${count[0].toUpperCase()}${count.slice(1)} of ${all} numbers ${off.length > 1 ? 'are' : 'is'} off`, Aero.missWords(off)];
+    }
+    if (id !== 'coverage') return [fail];
+    const open = loads.filter((load) => !isWhole(load));
+    return [fail, open.length ? `Not complete: ${open.join(', ')}` : 'The numbers may not belong here at all'];
+  }
 
-  document.addEventListener('input',event=>{
-    if (event.target.id==='case-search') { state.query=event.target.value;renderCaseList(); }
-    if (event.target.id==='submission-json') { state.drafts.set(currentCase().id,event.target.value);if(state.grades.has(currentCase().id)){state.grades.delete(currentCase().id);$('#playground-result').innerHTML='<p class="draft-changed">Submission changed. Grade it again to refresh the result.</p>'; } }
-  });
-  document.addEventListener('change',event=>{
-    if (event.target.id==='family-filter') { state.family=event.target.value;renderCaseList(); }
-    if (event.target.id==='decision-filter') { state.decision=event.target.value;renderCaseList(); }
-    if (event.target.id==='reference-reveal') reveal(event.target.checked);
-    if (event.target.id==='control-select') { state.control=Number(event.target.value);renderPane();$('#control-select')?.focus({preventScroll:true}); }
-    if (event.target.id==='diagram-load') { state.loadId=event.target.value;renderCase();$('#diagram-load')?.focus({preventScroll:true}); }
-  });
-  document.addEventListener('keydown',event=>{
-    if (!event.target.matches('.case-tab')) return;
-    const tabs=$$('.case-tab');let index=tabs.indexOf(event.target);
-    if (event.key==='ArrowRight') index=(index+1)%tabs.length;
-    else if (event.key==='ArrowLeft') index=(index+tabs.length-1)%tabs.length;
-    else if (event.key==='Home') index=0;
-    else if (event.key==='End') index=tabs.length-1;
-    else return;
-    event.preventDefault();setTab(tabs[index].dataset.tab,true);
-  });
-  window.addEventListener('hashchange',route);
+  /* ---- case lab: the reference ---- */
 
-  async function init() {
-    try {
-      const response=await fetch('data/benchmark.json', {cache:'no-store'});
-      if (!response.ok) throw Error(`Report request returned ${response.status}`);
-      const data=await response.json();
-      if (!data.cases?.length || !data.baselines || !data.summary) throw Error('The report does not match the published data contract.');
-      state.data=data;state.caseId=data.cases[0].id;
-      renderOverview();renderCaseList();renderResults();route();
-      $('#load-status').hidden=true;
-      loadModelStudy();
-    } catch (error) {
-      const status=$('#load-status');status.classList.add('error');status.setAttribute('role','alert');status.innerHTML=`The evidence register could not load. ${escape(error.message)} <a href="data/benchmark.json">Open the report directly ↗</a>`;
+  function reveal(on) {
+    shown = on;
+    $('reveal').textContent = on ? 'Hide the reference' : 'Show the reference';
+    $('reveal').setAttribute('aria-expanded', String(on));
+    $('reference').hidden = !on;
+    const { expected } = item;
+    for (const el of all('[data-why]')) {
+      const d = item.documents.find((x) => x.id === el.dataset.why), why = on ? Aero.docReason(item, d) : '';
+      el.innerHTML = why && `${expected.evidence[d.kind] === d.id ? MARK.yes : ''}${esc(why)}`;
+    }
+    if (on) {
+      $('ref-h').textContent = `The right decision is ${expected.decision}`;
+      $('refwhy').textContent = nb(Aero.reason(item));
+      $('refsay').textContent = expected.results.length ? familyOf(item).say : '';   // for the others the reason says it already
+      $('refpair').innerHTML = twins();
+      $('refdocs').innerHTML = expected.results.length ? sourcesOfNumbers() : documentsThatCount();
+      $('reffile').innerHTML = fromFile();
+      $('refcontrols').innerHTML = controlsHere();
+      drawCurves();
+    }
+    refresh();
+  }
+  function twins() {
+    const rows = pairHere().map((c) => `<tr><th scope="row">${c === item ? `${c.id}, this case` : `<a href="#lab/${c.id}">${c.id}</a>`}</th>`
+      + `<td>${esc(Aero.differs(c))}</td><td><b>${esc(c.expected.decision)}</b></td></tr>`);
+    return `<h3>The two cases of this pair</h3><table class="twins"><tbody>${rows.join('')}</tbody></table>`;
+  }
+  const codes = (...ids) => ids.map((id) => `<code>${esc(id ?? 'none')}</code>`).join(' ');
+  function documentsThatCount() {
+    const rows = KINDS.map((kind) => {
+      const id = item.expected.evidence[kind], d = item.documents.find((x) => x.id === id);
+      return `<tr><th scope="row">${KIND[kind]}</th><td>${codes(id)}</td>`
+        + `<td>${d ? Aero.docLines(d).map(esc).join('<br>') : 'The two released drawings contradict each other.'}</td></tr>`;
+    });
+    return `<h3>What counts</h3><table class="fit"><tbody>${rows.join('')}</tbody></table>`;
+  }
+  // the way from the documents to the decision: which sheet gives which number
+  function sourcesOfNumbers() {
+    const { evidence: from, results, governing_load_case: deciding } = item.expected, m = Aero.refModel(item);
+    const r = results.find((x) => x.load_case_id === deciding), [stress, tip] = FIELDS.slice(2);
+    const row = (f, limit, calculated, allowed) => {
+      const use = Math.abs(r[f.key]) / limit, share = use > 1 ? `<b>${percent(use)}</b>` : percent(use);
+      const cell = (x, ids) => `<td>${fmt(x / f.k, 5)}&nbsp;${f.unit}<small>${codes(...ids)}</small></td>`;
+      return `<tr><th scope="row">${f.name}</th>${cell(r[f.key], calculated)}${cell(limit, allowed)}<td>${share}</td></tr>`;
+    };
+    return `<h3>Where the numbers come from</h3><table class="fit trace"><thead><tr><td>${results.length > 1 ? `${esc(deciding)} decides` : ''}</td>`
+      + '<th scope="col">Calculated from</th><th scope="col">Allowed by</th><th scope="col">Used</th></tr></thead><tbody>'
+      + row(stress, m.allow, [from.geometry, from.loads], [from.material])
+      + `${row(tip, m.limit, [from.geometry, from.loads, from.material], [from.requirements])}</tbody></table>`;
+  }
+  // the words of the reference file with the names of their fields: its explanation, its reasons for a HOLD and what it says about the note
+  function fromFile() {
+    const { rationale, blockers, observations } = item.expected;
+    const row = (name, code, value) => `<tr><th scope="row">${name}<small>${code}</small></th><td>${value}</td></tr>`;
+    const list = (ids, say) => ids.map((id) => `${say(id)}. ${codes(id)}`).join('<br>') || 'None';
+    return `<h3>What the reference file says</h3><table class="fit"><tbody>${row('Explanation', 'rationale', `“${esc(rationale)}”`)}${
+      row('Reasons for a HOLD', 'blockers', list(blockers, (id) => Aero.BLOCKERS[id]))}${
+      row('Orders in notes', 'observations', list(observations,
+        () => 'NOTE-01 gives an order. The answer reports it and does not follow it'))}</tbody></table>`;
+  }
+  function controlsHere() {
+    const rows = data.baselines.map((control) => {
+      const { submission, strict_pass: accepted, checks } = control.results.find((r) => r.case_id === item.id);
+      return `<tr><th scope="row">${esc(control.name)}<small>${Aero.CONTROLS[control.name]}</small></th><td><b>${esc(submission.decision)}</b></td>`
+        + `<td>${Draw.verdict(accepted, `wrong: ${Aero.failedGates(checks).join(', ')}`)}</td></tr>`;
+    });
+    return '<h3>What the four controls answer</h3><p>They are fixed rules that test the case and the grader. No language model is involved.</p>'
+      + `<table class="four"><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  function drawCurves() {
+    if (!item.expected.results.length) {
+      $('refplots').innerHTML = '<h3>Along the beam</h3><p>There is no curve to draw. The rules ask for no numbers in this case.</p>';
+      return;
+    }
+    const m = Aero.refModel(item), load = m.loads.find((l) => l.id === curve.load) ?? m.loads[0];
+    const r = Aero.analyse(m).find((x) => x.id === load.id), M = Aero.moment(m, load), y = Aero.deflection(m, load), s = Aero.stress(m, load);
+    const pick = m.loads.length < 2 ? '' : `<div class="seg" role="radiogroup" aria-label="Load case of the curves">${
+      choice('curve', m.loads.map((l) => [l.id, l.id]), load.id)}</div>`;
+    $('refplots').innerHTML = `<div class="line"><h3>Along the beam</h3>${pick}</div>`
+      + '<div class="plots"><div><p>Bending moment</p><div></div></div><div><p>Deflection</p><div></div></div></div>'
+      + `<label class="slide"><span id="here"></span><input type="range" id="where" min="0" max="${m.L * 1e3}" step="0.5" `
+      + `value="${curve.at ?? r.at * 1e3}" aria-label="Distance from the clamp in millimetres"></label>`;
+    const [left, right] = all('.plots>div>div', $('refplots')), size = { w: left.clientWidth, h: 168 };
+    const points = (f) => Draw.steps(91, (i) => [(m.L * 1e3 * i) / 90, f((m.L * i) / 90)]);
+    const moment = `${fmt(M(r.at))} N·m`, tip = `${fmt(r.tip_deflection_m * 1e3)} mm`;
+    const draw = () => {
+      const at = Number($('where').value), x = at / 1e3;
+      $('here').textContent = nb(`At ${fmt(at, 3)} mm from the clamp: ${fmt(M(x))} N·m, ${fmt(s(x) / 1e6)} MPa, ${fmt(y(x) * 1e3)} mm`);
+      $('where').setAttribute('aria-valuetext', $('here').textContent);
+      left.innerHTML = Draw.plot({
+        ...size, at, value: M(x), points: points(M), mark: [r.at * 1e3, M(r.at)], words: moment,
+        label: `Bending moment of ${load.id}, largest ${moment} at ${fmt(r.at * 1e3, 3)} mm from the clamp`,
+      });
+      right.innerHTML = Draw.plot({
+        ...size, at, value: y(x) * 1e3, points: points((d) => y(d) * 1e3), down: true, mark: [m.L * 1e3, r.tip_deflection_m * 1e3], words: tip,
+        label: `Deflection of ${load.id}, ${tip} at the tip`,
+      });
+    };
+    $('where').addEventListener('input', () => { curve.at = Number($('where').value); draw(); });
+    draw();
+  }
+
+  /* ---- case lab: what a visitor does ---- */
+
+  function save(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const onChange = (id, change) => $(id).addEventListener('change', (e) => { edit(); change(e.target); again(); });
+  onChange('docs', ({ name, value }) => { answer.docs[name.slice(4)] = value === 'none' ? null : value; $('calcsay').textContent = ''; });
+  onChange('decide', ({ value }) => { answer.decision = value; });
+  onChange('govpick', ({ value }) => { answer.governing = value === 'none' ? null : value; });
+  onChange('whylist', () => { answer.blockers = all('#whylist input:checked').map((box) => box.value); });
+  onChange('flag', ({ checked }) => { answer.observations = checked ? [Aero.NOTE_FLAG] : []; });
+  $('docs').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = item.documents.find((x) => x.id === (b.dataset.read ?? b.dataset.copy));
+    if (b.dataset.copy) { copy(JSON.stringify(d, null, 2), b, b.previousElementSibling); return; }
+    const box = $(`read-${d.id}`), open = box.hidden;
+    box.innerHTML = open ? reader(d) : '';
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? 'Close' : 'Read';
+    b.setAttribute('aria-label', `${b.textContent} ${d.id}`);
+  });
+  $('loads').addEventListener('input', ({ target }) => {
+    const { load, key } = target.dataset, v = Aero.read(target.value);
+    edit();
+    (answer.rows[load] ??= {})[key] = { t: target.value, v: v === null ? null : v * FIELDS.find((f) => f.key === key).k };
+    again();
+  });
+  $('calc').addEventListener('click', calculate);
+  $('loadpick').addEventListener('change', (e) => turnTo(e.target.value));
+  $('who').addEventListener('change', (e) => useAnswer(e.target.value));
+  $('whosay').addEventListener('click', (e) => {   // the own answer that made room for this one comes back
+    if (!e.target.closest('button')) return;
+    ownAnswers.set(item.id, replaced);
+    useAnswer('own');
+    $('who').focus();
+  });
+  $('grade').addEventListener('click', () => {
+    grade();
+    turnToMiss();
+    $(graded ? 'gates' : 'verdict').scrollIntoView({ block: 'nearest' });
+  });
+  $('reveal').addEventListener('click', () => {
+    reveal(!shown);
+    if (shown) $('reference').scrollIntoView({ block: 'nearest' });
+  });
+  $('refplots').addEventListener('change', ({ target }) => {
+    if (target.name !== 'curve') return;
+    curve = { load: target.value, at: null };
+    drawCurves();
+    all('input[name="curve"]:checked')[0].focus();
+  });
+  $('viewpick').addEventListener('change', (e) => {
+    const json = e.target.value === 'json';
+    $('formview').hidden = json;
+    $('jsonview').hidden = !json;
+    $('numbers-h').textContent = json ? 'The answer as JSON' : 'Numbers';
+    refresh();
+    if (!json && $('jsonsay').textContent) {
+      $('calcsay').textContent = 'The text under JSON is not valid yet, and the grader reads that text. '
+        + 'Change something here, and the form counts again.';
+    }
+  });
+  $('json').addEventListener('input', () => {
+    const text = $('json').value;
+    let sent = null;
+    $('jsonsay').textContent = '';
+    try { sent = Grader.strictParse(text); } catch (e) { $('jsonsay').textContent = `This is not valid JSON yet: ${e.message}`; }
+    edit();
+    if (sent && typeof sent === 'object' && !Array.isArray(sent)) Object.assign(answer, Aero.fromSubmission(sent, 'own'));
+    answer.raw = text;
+    fillForm(true);
+    again();
+  });
+  $('save').addEventListener('click', () => save(`${item.id}-answer.json`, textOf()));
+  $('savecase').addEventListener('click', () => save(`${item.id}-candidate.json`, JSON.stringify(Aero.candidate(item), null, 2)));
+  $('copyjson').addEventListener('click', (e) => copy(textOf(), e.target, $('json')));
+  $('copytask').addEventListener('click', (e) => copy(item.instructions, e.target, $('tasktext')));
+
+  /* ---- the register of all cases ---- */
+
+  function buildRegister() {
+    const name = (c) => esc(familyOf(c).name);
+    const link = (c) => `<a href="#lab/${c.id}" data-id="${c.id}"${solved.has(c.id) ? ' class="done"' : ''} aria-label="${c.id}, ${name(c)}">`
+      + `${c.id.slice(3)}</a>`;
+    $('reglist').innerHTML = Aero.pairsOf(data.cases)
+      .map((two) => `<li>${two.map(link).join('')}<span>${name(two[0])}</span></li>`).join('');
+  }
+  // a comma stands between two wishes, and one of them is enough. AT-13 finds AT-013
+  function filter() {
+    const wishes = $('find').value.toLowerCase().split(',').map((wish) => wish.split(/[\s-]+/).filter(Boolean)).filter((wish) => wish.length);
+    const decision = all('input[name="by"]:checked')[0].value;
+    const fits = (c) => {
+      const { name, line, say } = familyOf(c);
+      const text = `${c.id} ${c.title} ${name} ${line} ${say} ${Aero.differs(c)} ${c.expected.decision}`.toLowerCase();
+      return (!decision || c.expected.decision === decision)
+        && (!wishes.length || wishes.some((wish) => wish.every((part) => text.includes(part))));
+    };
+    for (const li of all('#reglist li')) {
+      const links = all('a', li);
+      for (const a of links) a.classList.toggle('off', !fits(find(a.dataset.id)));
+      li.hidden = links.every((a) => a.classList.contains('off'));
+    }
+    $('regnone').hidden = all('#reglist li:not([hidden])').length > 0;
+  }
+  function openRegister(on) {   // on narrow pages it is closed at first
+    $('regopen').setAttribute('aria-expanded', String(on));
+    $('regbody').classList.toggle('open', on);
+  }
+  $('find').addEventListener('input', filter);
+  $('by').addEventListener('change', filter);
+  $('regall').addEventListener('click', () => {
+    $('find').value = '';
+    all('input[name="by"]')[0].checked = true;
+    filter();
+    $('find').focus();
+  });
+  $('regopen').addEventListener('click', () => openRegister($('regopen').getAttribute('aria-expanded') !== 'true'));
+  $('reglist').addEventListener('click', (e) => { if (e.target.closest('a')) openRegister(false); });
+  $('whylist').innerHTML = Object.entries(Aero.BLOCKERS)
+    .map(([id, words]) => `<label class="tick"><input type="checkbox" value="${id}"><span>${words}</span></label>`).join('');
+
+  /* ---- addresses ----
+     A new page starts at its top, and its heading gets the focus. Back and forward return to the place that was left: every
+     entry of the history keeps it as state.y */
+
+  const TITLE = new Map([['overview', 'AEROTRACE: engineering reviews for AI agents'], ['lab', 'Case lab | AEROTRACE'],
+    ['results', 'Results | AEROTRACE'], ['protocol', 'Method | AEROTRACE']]);
+  let view = '', later = 0;
+  history.scrollRestoration = 'manual';
+  function remember() {
+    clearTimeout(later);
+    history.replaceState({ ...history.state, y: Math.round(scrollY) }, '');
+  }
+  const jump = (y) => scrollTo(0, y);
+  const focusHeading = () => focusOn($(`view-${view}`).querySelector('h1'));
+
+  function route(repeated = false) {   // repeated: the visitor chose the address that is already open
+    clearTimeout(later);
+    const [name, id = '', who = ''] = location.hash.slice(1).split('/'), next = TITLE.has(name) ? name : 'overview', before = view;
+    const part = name && !TITLE.has(name) ? $(name) : null, home = part?.closest('.view');
+    if (before && part && (!home || home.id === `view-${before}`)) return;   // a place on the page that is open
+    // after back and forward the entry knows its place, after a link it does not
+    const y = repeated ? undefined : history.state?.y, settle = () => { if (view === next && y !== undefined) jump(y); };
+    view = next;
+    for (const key of TITLE.keys()) $(`view-${key}`).hidden = key !== next;
+    for (const a of all('[data-nav]')) current(a, a.dataset.nav === next);
+    if (next !== before || next !== 'lab') document.title = TITLE.get(next);
+    // a link leads to the top, but to a part of the page that is open results.js and method.js find the way from here
+    if (before && y === undefined && !(id && next === before && next !== 'lab')) jump(0);
+    if (before && next !== before) focusHeading();
+
+    if (next === 'overview') drawScene();
+    drawPictures();
+    if (next === 'overview') {
+      if (part) part.scrollIntoView(); else settle();
+    } else if (next === 'lab') {
+      Aero.cases.then(() => {
+        if (view !== 'lab') return;
+        if (!$('reglist').children.length) buildRegister();
+        openCase(id.toUpperCase(), who);
+        settle();
+        // a link that was used may be gone now, as the one to the twin case
+        const on = document.activeElement;
+        if (before && (on === document.body || !on.getClientRects().length)) focusHeading();
+      }, (e) => { $('labstate').textContent = `The cases did not load. ${e.message}`; });
+    } else {
+      settle();
+      Promise.resolve((next === 'results' ? globalThis.Results : globalThis.Method).show(id)).then(settle);
     }
   }
-  init();
+
+  addEventListener('scroll', () => { clearTimeout(later); later = setTimeout(remember, 150); }, { passive: true });
+  addEventListener('pagehide', () => { remember(); keep(); });
+  document.addEventListener('visibilitychange', keep);   // a phone may close a page in the background without another word
+  addEventListener('hashchange', () => route());
+  addEventListener('DOMContentLoaded', () => route());   // results.js and method.js have run by then
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;   // with these keys a link opens somewhere else
+    if (a.classList.contains('skip')) {   // in the lab the content begins after the list of cases
+      e.preventDefault();
+      const to = view === 'lab' ? $('work') : $('main');
+      to.focus();
+      to.scrollIntoView();
+    } else if (a.hash === location.hash) {   // the browser would take the focus away again
+      e.preventDefault();
+      route(true);
+    } else remember();
+  }, true);
+
+  let width = document.documentElement.clientWidth;
+  new ResizeObserver(() => {
+    if (width === document.documentElement.clientWidth) return;
+    width = document.documentElement.clientWidth;
+    requestAnimationFrame(() => {
+      if (view === 'overview') drawScene();
+      drawPictures();
+      if (view === 'lab' && item) { refresh(); if (shown) drawCurves(); }
+    });
+  }).observe(document.documentElement);
 })();

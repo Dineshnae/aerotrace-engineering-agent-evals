@@ -2,6 +2,8 @@
 
 ### The calculation is only as good as the evidence behind it.
 
+[![A clamped beam bends under its load. With the approved drawing the right decision is PASS, and once the draft is approved it is FAIL.](../assets/social.png)](https://dineshnae.github.io/aerotrace-engineering-agent-evals/)
+
 **An evidence-grounded engineering change-review benchmark for tool-using AI agents.**
 
 Built for reviewers who need to inspect what an agent used, what it calculated,
@@ -45,7 +47,9 @@ python -m http.server 8787 --directory site/dist --bind 127.0.0.1
 
 Open `http://127.0.0.1:8787`. The demo regenerates the report and the site's data
 from the actual cases, checks and controls. It fails if tests, mechanics checks
-or intentional-fault detection fail. Packaging refreshes the website's
+or intentional-fault detection fail. The numbers and tables of the page itself
+are written from this data by `node scripts/prerender-page.mjs`; with `check` at
+the end it only compares them. Packaging refreshes the website's
 documentation and source download. The archive deliberately excludes itself;
 run the packaging command after extracting the source to enable its local
 download link. The standalone test command is
@@ -146,8 +150,9 @@ unexecuted integration is never reported as passing.
 | `aerotrace/study_reporting.py` | Audited live-study export with all attempted outcomes |
 | `aerotrace/baselines.py` | Clearly labelled controls and fault injection |
 | `aerotrace/reporting.py` | Executed-check reports and interactive-site data |
-| `tests/` | Mechanics, grader, runner and exporter verification |
-| `site/dist/` | Static website with the case lab |
+| `tests/` | Mechanics, grader, runner, exporter and website verification |
+| `scripts/` | Packaging, grader parity, and the numbers written into the website |
+| `site/dist/` | Static website: case lab, results of the study and method |
 | `artifacts/` | Reproducible development-suite results |
 | `docs/` | Method, study protocol, limitations and reviewer guide |
 
@@ -155,7 +160,8 @@ The source ZIP also includes the static site's documentation and public report.
 The generated `site/dist/downloads/release.json` manifest records the
 archive's SHA-256 digest and size. Repackaging unchanged inputs produces the same
 archive bytes. GitHub Actions runs the offline verification on Python 3.11, 3.12
-and 3.13 with Node 22 on every push; a second workflow builds this archive and
+and 3.13 with Node 22 on every push, compares the numbers on the website with the
+data and tests its scripts; a second workflow builds this archive and
 publishes `site/dist/` to GitHub Pages. Local execution and any outstanding checks
 are documented in [Verification](VERIFICATION.md).
 

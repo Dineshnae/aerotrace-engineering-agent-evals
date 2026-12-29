@@ -8,7 +8,10 @@ instructions in documents. It is not a real component design or certification to
 
 - Python standard-library package `aerotrace/`; Python >=3.11. Numerical model,
   case construction, grading, tool boundaries and provider adapters are separate modules.
-- Buildless frontend in `site/dist/index.html`, `app.js`, `styles.css`, visual assets.
+- Buildless frontend in `site/dist/`: one `index.html` with four views, `styles.css`,
+  `core.js` (calculation, answers, checks of the data), `draw.js` (pictures), `app.js`
+  (views and case lab), `results.js`, `method.js`, and a font and pictures in `assets/`.
+  `scripts/prerender-page.mjs` writes the numbers and tables of the page from the data.
 - `site/dist/grade-browser.js` implements the artifact grader in JavaScript;
   Node-based parity checks compare it with the Python grader.
 - Generated public data at `site/dist/data/benchmark.json`; generated reports in
@@ -89,6 +92,7 @@ sources array `{title,url,note}`. Display all result provenance; baseline kinds 
 `deterministic_control`, `grader_mutation_test`, or `model_run`.
 
 There is no model leaderboard. Every test count and result comes from an executed
-check, and every source is listed with its link. The site has an interactive case
-and evidence explorer, a schematic beam illustration, diagnostic results and a
-reviewer quickstart.
+check, and every source is listed with its link. The site has a case lab where a
+visitor answers a case and has the answer graded, beams drawn from the calculated
+numbers, every answer of the study with its record, and a page about the method with
+the commands to run it.
